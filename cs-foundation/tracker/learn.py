@@ -16,6 +16,7 @@ import lessons as lessons_mod
 import pybox
 import sqlbox
 import store
+import tutor
 from lessons import Exercise, Lesson, PyExercise, Quiz, Sandbox
 from views import Ctx, flash, get_ctx
 
@@ -161,6 +162,7 @@ def lesson_view(ctx: Ctx, lesson: Lesson) -> None:
     st.button("All lessons", icon=":material/arrow_back:", on_click=_close, args=(lesson.section,),
               type="tertiary", key="lesson-back")
     st.title(lesson.title, anchor=False)
+    tutor.set_context(lesson.title, _lesson_context(lesson))
     if lesson.where:
         st.caption(lesson.where)
     if lesson.draft:
@@ -251,11 +253,53 @@ def _toggle_solution(slug: str, exercise_id: str, key: str, kind: str = "sql") -
         store.update(lambda s: store.record_solution_viewed(s, slug, exercise_id, kind))
 
 
-def _editor(key: str, initial: str, label: str = "SQL", height: int = 170) -> str:
+def _editor(key: str, initial: str, label: str = "SQL", height: int = 170, focus: str | None = None) -> str:
+    """A code text area. `focus` is the exercise key the tutor should look at after an edit."""
     if key not in st.session_state:
         st.session_state[key] = initial
     with st.container(key="codeed-" + re.sub(r"[^a-zA-Z0-9-]", "-", key)):
-        return st.text_area(label, key=key, height=height, label_visibility="collapsed")
+        return st.text_area(label, key=key, height=height, label_visibility="collapsed",
+                            on_change=tutor.focus if focus else None, args=(focus,) if focus else None)
+
+
+def _lesson_context(lesson: Lesson) -> str:
+    rel = lesson.path.resolve().relative_to(tutor.REPO_ROOT)
+    return "\n".join([f"Lesson: {lesson.title}", *([lesson.where] if lesson.where else []),
+                      f"Lesson file (markdown, readable): {rel}",
+                      *(["This lesson is an outline (reading only)."] if lesson.draft else [])])
+
+
+def _sql_context(ex: Exercise, query: str, out) -> str:
+    parts = [f"SQL exercise: {ex.title}", f"Task:\n{ex.prompt.strip()}", f"My current query:\n```sql\n{query.strip()}\n```"]
+    if out:
+        got, ok, message = out
+        parts.append(f"Last run: {'correct' if ok else 'wrong'}. {message}"
+                     + (f"\nError: {got.error}" if got.error else ""))
+    else:
+        parts.append("Not run yet.")
+    return "\n\n".join(parts)
+
+
+def _py_context(ex: PyExercise, code: str, out) -> str:
+    parts = [f"Python exercise ({ex.kind}): {ex.title}", f"Task:\n{ex.prompt.strip()}",
+             f"Tests it must pass:\n```python\n{ex.tests.strip()}\n```"]
+    if ex.checks:
+        parts.append("Code-smell checks:\n" + "\n".join(f"- {pybox.describe_rule(r)}" for r in ex.checks))
+    parts.append(f"My current code:\n```python\n{code.strip()}\n```")
+    if out:
+        report, smells = out
+        if report.error:
+            lines = [f"Error: {report.error}"]
+        else:
+            lines = [f"{len(report.passed)} passed, {len(report.failed)} failed."]
+            lines += [f"FAILED {name}: {msg}" for name, msg in report.failed]
+        lines += [f"Smell: {smell}" for smell in smells]
+        if report.stdout:
+            lines.append(f"Printed output:\n{report.stdout[-1500:]}")
+        parts.append("Last test run:\n" + "\n".join(lines))
+    else:
+        parts.append("Tests not run yet.")
+    return "\n\n".join(parts)
 
 
 def exercise_block(ctx: Ctx, lesson: Lesson, ex: Exercise) -> None:
@@ -271,7 +315,7 @@ def exercise_block(ctx: Ctx, lesson: Lesson, ex: Exercise) -> None:
         with st.expander("Expected output", icon=":material/visibility:"):
             _table(expected)
 
-        query = _editor(f"{key}:q", rec.get("last_query") or DEFAULT_QUERY)
+        query = _editor(f"{key}:q", rec.get("last_query") or DEFAULT_QUERY, focus=key)
         hints_key, solution_key = f"{key}:hints", f"{key}:solution"
         hints_shown = st.session_state.get(hints_key, 0)
         attempted = rec.get("attempts", 0) > 0
@@ -294,12 +338,14 @@ def exercise_block(ctx: Ctx, lesson: Lesson, ex: Exercise) -> None:
             ok, message = sqlbox.compare(expected, got, ex.ordered)
             state = store.update(lambda s: store.record_sql(s, lesson.slug, ex.id, query, ok))
             st.session_state[f"{key}:out"] = (got, ok, message)
+            tutor.focus(key)
             if ok:
                 flash("Exercise solved!", "✅")
             _after_record(lesson, state)
             st.rerun()
 
         out = st.session_state.get(f"{key}:out")
+        tutor.exercise_context(key, ex.title, _sql_context(ex, query, out))
         if out:
             got, ok, message = out
             if ok:
@@ -373,7 +419,7 @@ def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
 
         lines = max(ex.starter.count("\n"), ex.solution.count("\n")) + 3
         code = _editor(editor_key, rec.get("last_code") or ex.starter, label="Python",
-                       height=min(max(lines * 22, 170), 520))
+                       height=min(max(lines * 22, 170), 520), focus=key)
         hints_key, solution_key = f"{key}:hints", f"{key}:solution"
         hints_shown = st.session_state.get(hints_key, 0)
         attempted = rec.get("attempts", 0) > 0
@@ -400,12 +446,14 @@ def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
             solved = report.ok and not smells
             state = store.update(lambda s: store.record_py(s, lesson.slug, ex.id, code, solved))
             st.session_state[f"{key}:out"] = (report, smells)
+            tutor.focus(key)
             if solved:
                 flash("Exercise solved!", "✅")
             _after_record(lesson, state)
             st.rerun()
 
         out = st.session_state.get(f"{key}:out")
+        tutor.exercise_context(key, ex.title, _py_context(ex, code, out))
         if out:
             _py_result(*out)
 

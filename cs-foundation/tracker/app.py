@@ -18,6 +18,7 @@ import streamlit as st
 
 import learn
 import store
+import tutor
 import views
 from plan import load_plan
 
@@ -42,8 +43,10 @@ pages = {
     "journal": st.Page(views.journal, title="Journal", icon=":material/edit_note:", url_path="journal"),
 }
 nav = st.navigation({
-    "Track": [pages["dashboard"], pages["week"], pages["plan"]],
-    "Learn": [pages["learn"], pages["clean"], pages["review"], pages["journal"]],
+    # the dated learning path (phases/*.md): tracking, its lessons, review and journal
+    "CS Foundation": [pages["dashboard"], pages["week"], pages["plan"],
+                      pages["learn"], pages["review"], pages["journal"]],
+    "Deep Concepts": [pages["clean"]],   # intensive, self-paced skills: add new pages here
 })
 
 with st.sidebar:
@@ -67,4 +70,6 @@ with st.sidebar:
     st.caption(f"Progress is saved to `{store.STATE_FILE.name}`. Commit it to keep your history.")
 
 views.show_flashes()
+tutor.clear_context(nav.title)
 nav.run()
+tutor.tutor_widget()   # floating chat on every page, drawn after the page so it sees its context

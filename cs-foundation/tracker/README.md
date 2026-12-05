@@ -20,9 +20,10 @@ It opens at <http://localhost:8501> and only accepts connections from this compu
 | **This week** | Step through weeks with ◀ ▶ / *Now*; tick theory and project tasks; log study sessions; write the weekly journal |
 | **Plan** | Timeline of all phases, **search across every task**, filter All/Open/Done, switch phases, and the *Done when* checklist |
 | **Learn** | Interactive lessons from [../lessons/](../lessons/): explanations, quick-check quizzes, and **SQL exercises checked automatically** (Run, hints one at a time, solution after your first try), plus a free SQL sandbox. A lesson linked to the current week gets an *Open lesson* button on **This week** |
-| **Clean Code** | *Clean Code* by Robert C. Martin, chapter by chapter, with **Python** examples ([../lessons/clean-code/](../lessons/clean-code/README.md)). Spot-the-smell quizzes, **refactor** exercises (tests must stay green while automatic smell checks go from red to green), and **write-to-spec** exercises. Self-paced, not tied to a week |
+| **Clean Code** (sidebar group *Deep Concepts*) | *Clean Code* by Robert C. Martin, chapter by chapter, with **Python** examples ([../lessons/clean-code/](../lessons/clean-code/README.md)). Spot-the-smell quizzes, **refactor** exercises (tests must stay green while automatic smell checks go from red to green), and **write-to-spec** exercises. Self-paced, not tied to a week |
 | **Review** | Flashcards built from the recall questions in your journal. Answer first, check your notes, then mark *Got it* or *Again* |
 | **Journal** | Every week's journal and study sessions; delete a session logged by mistake |
+| **Tutor** (button at the bottom-right of every page) | An AI tutor chat, answered by your local `claude` CLI. See [AI tutor](#ai-tutor) |
 
 **Log a study session** (sidebar button, or on *This week*): pick Theory/Project and a duration, add a note. Hours on every page come from these sessions.
 
@@ -45,8 +46,27 @@ Small rewards: a toast after each tick, and balloons when you finish a week.
 | `charts.py` | Altair charts (hours, plan map, timeline) |
 | `plan.py` | Reads the plan from [../phases/](../phases/) (read-only) |
 | `store.py` | Loads and saves `progress.json` |
+| `tutor.py` | The AI tutor: runs `claude -p`, streams the answer, saves chats, and the floating chat panel |
+| `tutor_chats.json` | Your tutor chats. Created on first use. Git-ignored (private) |
 | `.streamlit/config.toml` | Theme colors (light and dark), local-only server |
 | `progress.json` | **Your progress.** Created on first use. Commit it regularly so Git keeps the history |
+
+## AI tutor
+
+Click **Tutor** at the bottom-right of any page to open the chat.
+
+- **It runs on your Claude subscription, not the API.** Each question runs `claude -p` with your logged-in Claude Code CLI, so there is no extra cost. It counts toward your normal Claude usage limits. `ANTHROPIC_API_KEY` is removed for the tutor, so the CLI never switches to API billing.
+- **Pick the model for each question**: Opus, Sonnet or Haiku. These are the CLI aliases, so they always mean the latest models. One chat can mix models, and the tutor still remembers earlier questions. Each answer shows which model wrote it and how long it took.
+- **It sees what you're working on.** With *Send context* on, it gets:
+  - the page name
+  - the open lesson (title and file path; it can read the lesson file)
+  - the exercise you last **ran or edited**: its task, tests, smell checks, your current code and the last result
+
+  Turn the toggle off to ask without context.
+- **It can only read files.** It cannot edit anything or run commands. It gives hints first and the full solution only if you ask.
+- **Chats are kept** in `tutor_chats.json`. The latest chat opens again after a refresh. Use the picker to go back to older chats, or **New** to start one. Tutor sessions run from `~/.learning-tutor`, so they don't show up in this repo's `claude --resume` list.
+
+Needs: Claude Code installed and logged in (run `claude` once).
 
 ## How progress is saved
 
