@@ -11,7 +11,8 @@ Shape of progress.json (version 2):
     sessions  [{"id": "...", "date": "...", "week": 12, "track": "theory", "minutes": 60, "note": "..."}]
     reviews   {card_id: {"box": 2, "last": "2027-03-01"}}           # flashcard progress
     lessons   {lesson_slug: {"quiz": {quiz_id: {...}}, "sql": {exercise_id: {...}},
-                             "py": {exercise_id: {...}}, "completed": "..."}}
+                             "py": {exercise_id: {...}}, "challenge": {challenge_id: {"steps": [...], "done": ...}},
+                             "completed": "..."}}
     settings  {"weekly_target_hours": 9}
 """
 
@@ -155,16 +156,26 @@ def record_solution_viewed(state: dict, slug: str, exercise_id: str, kind: str =
     rec["viewed_solution"] = True
 
 
+def record_challenge(state: dict, slug: str, challenge_id: str, steps: list[bool]) -> None:
+    rec = _lesson(state, slug).setdefault("challenge", {}).setdefault(challenge_id, {"done": False})
+    rec["steps"] = list(steps)
+    done = bool(steps) and all(steps)
+    if done and not rec["done"]:
+        rec["date"] = date.today().isoformat()
+    rec["done"] = done
+
+
 def save_sandbox(state: dict, slug: str, sandbox_id: str, query: str) -> None:
     _lesson(state, slug).setdefault("sandbox", {})[sandbox_id] = query
 
 
 def lesson_done_ids(state: dict, slug: str) -> set[str]:
-    """Ids of the quizzes answered correctly and exercises (SQL or Python) solved in a lesson."""
+    """Ids of the quizzes answered correctly, exercises (SQL or Python) solved and challenges finished."""
     entry = state["lessons"].get(slug, {})
     return ({k for k, v in entry.get("quiz", {}).items() if v.get("correct")}
             | {k for k, v in entry.get("sql", {}).items() if v.get("solved")}
-            | {k for k, v in entry.get("py", {}).items() if v.get("solved")})
+            | {k for k, v in entry.get("py", {}).items() if v.get("solved")}
+            | {k for k, v in entry.get("challenge", {}).items() if v.get("done")})
 
 
 def mark_lesson_completed(state: dict, slug: str) -> None:

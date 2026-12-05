@@ -1,7 +1,7 @@
 """Read interactive lessons from ../lessons/*.md.
 
 A lesson is Markdown with front matter plus special fenced blocks
-(quiz, sql-setup, sql-exercise, sql-sandbox, py-exercise). See ../lessons/README.md
+(quiz, sql-setup, sql-exercise, sql-sandbox, py-exercise, challenge). See ../lessons/README.md
 for the format. Lessons in subfolders (like lessons/clean-code/) are read too; the
 front matter `section:` says which page shows them.
 """
@@ -16,7 +16,7 @@ import pybox
 import sqlbox
 
 LESSONS_DIR = Path(__file__).resolve().parent.parent / "lessons"
-SPECIAL = ("quiz", "sql-setup", "sql-exercise", "sql-sandbox", "py-exercise")
+SPECIAL = ("quiz", "sql-setup", "sql-exercise", "sql-sandbox", "py-exercise", "challenge")
 FENCE = re.compile(r"^```(" + "|".join(SPECIAL) + r")[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 
 
@@ -67,7 +67,17 @@ class PyExercise:
     solution: str
 
 
-Block = str | Quiz | Exercise | Sandbox | PyExercise   # str = plain Markdown
+@dataclass
+class Challenge:
+    """Work done outside the app (terminal, Git, a repo): the learner ticks each step."""
+    id: str
+    title: str
+    intro: str
+    steps: list[str]
+    note: str                       # shown once every step is ticked
+
+
+Block = str | Quiz | Exercise | Sandbox | PyExercise | Challenge   # str = plain Markdown
 
 
 @dataclass
@@ -86,8 +96,8 @@ class Lesson:
     blocks: list[Block] = field(default_factory=list)
 
     @property
-    def graded(self) -> list[Quiz | Exercise | PyExercise]:
-        return [b for b in self.blocks if isinstance(b, (Quiz, Exercise, PyExercise))]
+    def graded(self) -> list[Quiz | Exercise | PyExercise | Challenge]:
+        return [b for b in self.blocks if isinstance(b, (Quiz, Exercise, PyExercise, Challenge))]
 
     @property
     def where(self) -> str:
@@ -143,6 +153,23 @@ def parse_quiz(body: str, seen: dict[str, int], where: str) -> Quiz:
     if not question_md or len(options) < 2 or not correct:
         raise LessonError(f"{where}: a quiz needs a question, 2+ options and at least one `- [x]`")
     return Quiz(_unique("q-" + slugify(question_md), seen), question_md, options, correct, "\n".join(explanation))
+
+
+def parse_challenge(body: str, seen: dict[str, int], where: str) -> Challenge:
+    title, intro, steps, note = "", [], [], []
+    for line in body.splitlines():
+        step = re.match(r"^- \[[ xX]\] (.+)$", line)
+        if step:
+            steps.append(step.group(1).strip())
+        elif line.startswith(">"):
+            note.append(line[1:].strip())
+        elif line.startswith("title:") and not title and not intro:
+            title = line.partition(":")[2].strip()
+        elif not steps:
+            intro.append(line)
+    if not title or not steps:
+        raise LessonError(f"{where}: a challenge needs a `title:` line and at least one `- [ ]` step")
+    return Challenge(_unique("c-" + slugify(title), seen), title, "\n".join(intro).strip(), steps, "\n".join(note))
 
 
 def parse_exercise(body: str, seen: dict[str, int], where: str) -> Exercise:
@@ -236,6 +263,8 @@ def load_lesson(path: Path) -> Lesson:
             lesson.blocks.append(parse_sandbox(content, seen))
         elif kind == "py-exercise":
             lesson.blocks.append(parse_py_exercise(content, seen, where))
+        elif kind == "challenge":
+            lesson.blocks.append(parse_challenge(content, seen, where))
         else:
             lesson.setup += content
         position = match.end()

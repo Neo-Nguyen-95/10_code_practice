@@ -6,7 +6,13 @@
       "sandbox": {
         "x-free-practice": "SELECT q.id, q.question_text,\n       COUNT(a.id)                AS attempts,\n       ROUND(AVG(a.is_correct), 2) AS accuracy\nFROM questions AS q\nLEFT JOIN attempts AS a ON a.question_id = q.id\nGROUP BY q.id\nORDER BY accuracy;"
       },
-      "sql": {}
+      "sql": {
+        "s-questions-nobody-has-tried": {
+          "attempts": 1,
+          "last_query": "-- Write your query here\n",
+          "solved": false
+        }
+      }
     }
   },
   "logs": {},

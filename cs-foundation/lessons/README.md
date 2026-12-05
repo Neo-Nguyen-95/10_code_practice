@@ -142,6 +142,36 @@ def weekly_pay(hours_per_day):
 - When a lesson opens, the app checks that every **solution** passes its tests and checks. For `kind: refactor`, it also checks that the **starter** passes the tests (the same behaviour) but fails at least one check (there's something to fix). Problems are shown in red at the top of the lesson.
 - The code runs with the app's Python in a separate process: isolated mode, an empty temporary folder, a 3-second limit. Use only the standard library.
 
+### `challenge`: work outside the app, ticked off by the learner
+
+````markdown
+```challenge
+title: qb_stats.sh, a script for the question bank
+Optional intro in Markdown: what to do and where (terminal, Git, the quizlab repo).
+- [ ] Create the script with a shebang and `set -euo pipefail`
+- [ ] Run it with a wrong path and check that `echo $?` prints 1
+> Optional note, shown once every step is ticked (the "what you should have seen").
+```
+````
+
+- `title:` is required, and so is at least one `- [ ]` step. Lines before the first step are the intro, and lines starting with `> ` are the note.
+- Nothing is checked automatically: the learner ticks each step. The challenge counts as done (and toward the lesson's progress) when **every** step is ticked. Unticking a step undoes it.
+- Use it for the material's own exercises, terminal or Git practice, the week's project-track tasks and the theory **Output**.
+
+## Anatomy of a path lesson
+
+Every **Learn** lesson for a week of the [learning path](../learning-path.md) has the same shape:
+
+1. **Front matter** with `phase` and `week` (the week inside the phase), so the *This week* page links to it.
+2. **How to use this lesson**: the week's goal, in a few sentences.
+3. **Read and watch**: the resource from the phase file, with exact chapters or sections, and what to focus on.
+4. **The material's own exercises**: if the resource has exercises, pick the useful ones and list them in a `challenge`. If it has none, say so: the lesson's own exercises fill the gap.
+5. **Concept sections**: a short explanation of each idea, followed by `quiz` blocks, plus a `py-exercise` (or `sql-exercise`) wherever the idea can be rebuilt or tried in code.
+6. **Challenges**: off-app practice, the theory **Output** and the week's **project track** tasks, as `challenge` blocks.
+7. **Recall questions**: 3–6 questions for the Sunday review.
+
+Examples: [p0-w1-shell-and-scripting.md](p0-w1-shell-and-scripting.md), [p0-w2-git-and-debugging.md](p0-w2-git-and-debugging.md).
+
 ## Progress
 
-Quiz and exercise results are saved in `tracker/progress.json` under `lessons` (`quiz`, `sql` and `py` for Python exercises, which also keep your last code), keyed by the lesson's file name and each block's title or question text. Like plan tasks, **rewording** a quiz question or exercise title resets that item's progress.
+Quiz and exercise results are saved in `tracker/progress.json` under `lessons` (`quiz`, `sql`, `py` for Python exercises, which also keep your last code, and `challenge` for the ticked steps), keyed by the lesson's file name and each block's title or question text. Like plan tasks, **rewording** a quiz question or exercise title resets that item's progress.

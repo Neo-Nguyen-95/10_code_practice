@@ -11,7 +11,8 @@ This is the plan for improving the learning app (`cs-foundation/tracker/`). Pick
 
 | Area | Status |
 |---|---|
-| **CS Foundation** sidebar section | The dated learning path: Dashboard, This week, Plan, Learn (SQL lessons), Review, Journal |
+| **CS Foundation** sidebar section | The dated learning path: Dashboard, This week, Plan, Learn, Review, Journal |
+| Learn lessons (one per path week) | **Phase 0 done** (weeks 1–2), plus the SQL lesson for Phase 2 week 2. Phases 1–8 are planned in [section 5](#5-learning-path-lessons-cs-foundation--learn) |
 | **Deep Concepts** sidebar section | Clean Code page. Built for more intensive, self-paced skills |
 | Python exercise engine (`pybox.py`) | Runs code against `test_*` functions in a separate process with a 3 s limit. There are 13 smell checks, which analyse the code without running it |
 | Clean Code chapters | **3 of 17 interactive** (ch. 2, 3, 4). Ch. 1, 5–13 and 17 are outlines (reading only). Ch. 14–16 are summarised in ch. 17 |
@@ -19,6 +20,8 @@ This is the plan for improving the learning app (`cs-foundation/tracker/`). Pick
 ## Done
 
 - [x] **AI tutor (floating chat).** A *Tutor* button on every page opens a chat answered by the local `claude` CLI, on the subscription and not the API. You can pick the model per question, it sees the open lesson and exercise, and chats are saved in `tutor_chats.json`. Code: `tracker/tutor.py`.
+- [x] **`challenge` block.** A checklist for work outside the app (terminal, Git, project tasks). The learner ticks each step, and the challenge counts toward lesson progress once every step is ticked. Format: [lessons README](../cs-foundation/lessons/README.md#challenge-work-outside-the-app-ticked-off-by-the-learner).
+- [x] **Phase 0 lessons**: [p0-w1-shell-and-scripting.md](../cs-foundation/lessons/p0-w1-shell-and-scripting.md) and [p0-w2-git-and-debugging.md](../cs-foundation/lessons/p0-w2-git-and-debugging.md) (2026-12-05).
 
 ## 1. Quick fixes (small, do first)
 
@@ -121,10 +124,202 @@ Each one reuses the same lesson engine. To add one:
 | Testing with pytest | Fixtures, parametrize, mocking | Needs `kind: tests` (see ch. 9) |
 | SQL performance | Indexes, query plans | Uses the existing SQL engine |
 
+## 5. Learning-path lessons (CS Foundation → Learn)
+
+One interactive lesson per study week of the [learning path](../cs-foundation/learning-path.md), like the Clean Code lessons, so the Plan page isn't just a reading list. Buffer weeks get no lesson.
+
+**How each lesson is built.** Follow "Anatomy of a path lesson" in the [lessons README](../cs-foundation/lessons/README.md#anatomy-of-a-path-lesson):
+1. Read and watch: the exact chapters or sections to cover.
+2. **The material's own exercises**: if the resource has exercises, pick the useful ones and list them in a `challenge`. If it has none, say so, and the lesson's own exercises fill the gap.
+3. Concept sections with `quiz` blocks, plus `py-exercise` / `sql-exercise` wherever the idea can be rebuilt in code.
+4. Challenges: off-app practice, the theory **Output**, and the week's **project-track** tasks.
+5. Recall questions.
+
+**Rules for every round:**
+- **Write a few weeks ahead**, not a whole phase at once. Lessons stay in step with how the previous weeks went.
+- **Check the resource's current edition first.** Missing Semester 2026 renumbered its lectures, and the plan pointed at the wrong ones.
+- **Check every material-exercise note below** against the real resource. They are from memory and marked *(verify)*.
+- **File name**: `p<phase>-w<week>-<topic>.md`, where `week` is the week inside the phase (so the *This week* page links to it).
+- **Done when** the lesson opens with no red errors at the top, and `check_lesson()` returns no problems.
+
+**What the exercise engines can and can't do today:**
+
+| Engine | Good for | Limits (see "Engine work" below) |
+|---|---|---|
+| `py-exercise` | Rebuilding an idea in stdlib Python: algorithms, data structures, parsers, protocols, simulations | Stdlib only (no NumPy, pandas, FastAPI or SQLAlchemy). One process, 3 s, no network, empty folder |
+| `sql-exercise` | Queries over a small dataset | **SQLite**, not Postgres: no `EXPLAIN ANALYZE`, MVCC, roles or Postgres-only functions |
+| `challenge` | Anything outside the app: terminal, Docker, AWS, Airflow, dbt, the `quizlab` repo | Self-reported, not checked |
+| `quiz` | Concepts, trade-offs, reading output (plans, logs, `curl -v`) | none |
+
+### Phase 1: CS foundations (W4–W15, 12 lessons). Next up.
+
+Mostly `py-exercise`, which suits this phase well. CS50x problem sets are in C: the learner does them on cs50.dev, and the lesson rebuilds the same idea in Python.
+
+| Wk | Lesson file | Material's own exercises | In-app exercise ideas | Challenges |
+|---|---|---|---|---|
+| 1 | `p1-w1-data-representation.md` | CS50x Week 1–2 problem sets (C) | Binary/hex conversion by hand; UTF-8 encoder for one code point; `sys.getsizeof` quiz on why ints are objects | One CS50 pset; the notes Output |
+| 2 | `p1-w2-memory.md` | CS50x Week 4 pset | Simulate a stack of frames (call/return); reference vs copy quizzes (`list` aliasing, `copy.deepcopy`) | Stack vs heap diagram |
+| 3 | `p1-w3-big-o-search-sort.md` | Grokking ch. 1–4 end-of-chapter exercises *(verify)*; CS50x Week 3 pset | Binary search; merge sort; count comparisons to *show* O(n log n); "guess the Big-O" quizzes | Big-O table for list/dict/set |
+| 4 | `p1-w4-linear-structures.md` | CS50x Week 5 pset; Grokking ch. 5 | Linked list; a stack and a queue on top of it; **hash map with chaining** (resize when the load factor is too high) | Explain why `dict` lookup is O(1) on average |
+| 5 | `p1-w5-trees-tries-heaps.md` | NeetCode roadmap problems (Trees, Tries, Heap) | BST insert/search/in-order; trie autocomplete (reuse for project wk 6); binary heap push/pop | Hand-draw insert/delete |
+| 6 | `p1-w6-graphs.md` | Grokking ch. 6–9 exercises *(verify)* | BFS shortest path; DFS cycle detection; **topological sort of an Airflow-like DAG**; Dijkstra with `heapq` | Notes on where DAGs appear later |
+| 7 | `p1-w7-greedy-dp.md` | Grokking ch. 10–11; NeetCode 1-D DP | One problem three ways (brute → memo → table), with a big test only the fast versions pass in 3 s | Solve 1 DP problem 3 ways |
+| 8 | `p1-w8-processes.md` | **OSTEP homework** (simulators: `process-run.py`, `scheduler.py`) *(verify)* | FIFO/SJF/RR scheduler simulator (turnaround and response times); quizzes on `ps` output | `fork`/`exec` notes; run the OSTEP simulators |
+| 9 | `p1-w9-virtual-memory-io.md` | OSTEP homework for ch. 13–15, 39–40 *(verify)* | Address translation (base/bounds, then paging); a chunked file reader with a generator | Measure memory with `tracemalloc` |
+| 10 | `p1-w10-concurrency.md` | OSTEP ch. 26–28 homework (`x86.py` race simulator) *(verify)* | Fix a race with `threading.Lock`; a producer/consumer with `queue.Queue`; `asyncio.gather` vs sequential timing | Threads vs processes vs asyncio table |
+| 11 | `p1-w11-networking.md` | HPBN has no exercises, so the lesson fills the gap | Parse a DNS answer from bytes (`struct`); TCP vs UDP quizzes; a "read this `dig` output" quiz | Trace `dig` and `curl -v` line by line |
+| 12 | `p1-w12-http-tls-web.md` | none | Parse a raw HTTP request; build a response with the right headers (feeds project wk 11) | "What happens when I type a URL" in ≤ 1 page |
+
+### Phase 2: Databases (W17–W24, 8 lessons)
+
+`sql-exercise` on SQLite for querying and constraints. Postgres-only topics (plans, MVCC, roles) are quizzes on real output pasted into the lesson, plus challenges run in the learner's Docker Postgres.
+
+| Wk | Lesson file | Material's own exercises | In-app exercise ideas | Challenges |
+|---|---|---|---|---|
+| 1 | `p2-w1-normalization.md` | CS50 SQL problem sets for lectures 2 and 4 | Spot the normal-form violation; `CREATE TABLE` with constraints, checked by inserts that must fail | Normalize a messy table; QuizLab ERD |
+| 2 | `p2-w2-sql-joins-groupby-windows.md` **(exists)** | Postgres docs have none | Extend it with CTEs and a **recursive CTE** (topic tree) | 5 window patterns from memory |
+| 3 | `p2-w3-indexes.md` | Use The Index, Luke has a 3-minute test *(verify)* | B-tree search in Python (sorted keys, `bisect`); quizzes on composite-index column order; SQLite `EXPLAIN QUERY PLAN` before and after an index | Composite index explanation |
+| 4 | `p2-w4-query-plans.md` | none | "Predict the cost driver" quizzes on real `EXPLAIN ANALYZE` output; nested-loop vs hash join written in Python | Read a real plan from the 1M-row seed |
+| 5 | `p2-w5-transactions.md` | CMU 15-445 homework (concurrency control) *(verify)* | Simulate the anomalies with two "sessions" in Python; quizzes mapping anomalies to isolation levels | Reproduce a lost update in two `psql` windows |
+| 6 | `p2-w6-storage-internals.md` | CMU 15-445 homework (storage, buffer pool) *(verify)* | LRU buffer pool (hit/miss counts); a slotted page in `bytes` | Explain why Postgres needs `VACUUM` |
+| 7 | `p2-w7-scaling-oltp-olap.md` | CS50 SQL lecture 6 problem set | Hash vs range partitioning functions; row vs column storage quiz | OLTP vs OLAP one-pager |
+| 8 | `p2-w8-security-orms.md` | SQLAlchemy tutorial has none | **SQL injection**: break an f-string query in `sqlite3`, then fix it with parameters | Least-privilege role plan |
+
+### Phase 3: Backend (W26–W35, 10 lessons)
+
+FastAPI and SQLAlchemy can't run inside `pybox` yet, so rebuild the *ideas* in stdlib Python and do the real thing in challenges.
+
+| Wk | Lesson file | Material's own exercises | In-app exercise ideas | Challenges |
+|---|---|---|---|---|
+| 1 | `p3-w1-http-rest.md` | none | Status-code and REST-design quizzes; a pagination helper (cursor vs offset) | API style rules |
+| 2 | `p3-w2-fastapi-pydantic.md` | FastAPI tutorial is code-along, with no exercises | A tiny validator that does by hand what Pydantic does; a dependency-injection quiz | Skeleton app; Swagger UI working |
+| 3 | `p3-w3-orm-n-plus-one.md` | none | Count queries: a fake DB that records calls, showing N+1 and then a batched load | Fix one N+1 with `selectinload` |
+| 4 | `p3-w4-layers-uow.md` | **Cosmic Python** exercises (code-along repo with exercise branches) *(verify)* | Repository + fake repository; service-layer tests with the fake | Layers diagram |
+| 5 | `p3-w5-auth.md` | none | Salted password hashing with `hashlib.scrypt`; **an HMAC-signed token** (a mini JWT) with expiry; RBAC check | JWT vs session cookie |
+| 6 | `p3-w6-testing-strategy.md` | Postman docs have none | Write tests against a mutant (needs `kind: tests`, see Clean Code ch. 9) | Postman collection + CLI run |
+| 7 | `p3-w7-caching.md` | none | LRU cache with TTL; a cache-aside function with invalidation | Measure p50/p95 latency before and after |
+| 8 | `p3-w8-events-outbox.md` | Cosmic Python ch. 8–9, 11 exercises *(verify)* | Idempotent consumer (dedupe by `event_id`); outbox relay simulation | Explain the outbox pattern |
+| 9 | `p3-w9-api-security.md` | none | Token-bucket rate limiter; input validation; OWASP API quizzes | Run the OWASP checklist |
+| 10 | `p3-w10-observability.md` | none | JSON log formatter with a request id; percentile calculation (p95) | Logs vs metrics vs traces |
+
+### Phase 4: DevOps & AWS (W37–W46, 10 lessons)
+
+Mostly challenges plus quizzes on reading real output. Use in-app code only where an idea can be simulated.
+
+| Wk | Lesson file | Material's own exercises | In-app exercise ideas | Challenges |
+|---|---|---|---|---|
+| 1 | `p4-w1-linux-admin.md` | TLCL has none | Quizzes: read `ps`/`ss`/`journalctl` output; parse `/etc/passwd`-style lines | Cheat sheet; `systemd` unit in a container |
+| 2 | `p4-w2-docker-deep-dive.md` | none | Layer-cache quiz (which line invalidates the cache?); Dockerfile ordering exercise | Image size before/after; Trivy scan |
+| 3 | `p4-w3-ci-cd.md` | none | A pipeline-stage order quiz; YAML workflow reading | Green CI badge |
+| 4 | `p4-w4-aws-iam.md` | **AWS Skill Builder** knowledge checks *(verify)* | Policy evaluation simulator (explicit deny wins); role vs user quizzes | Account hardening + budget alarm |
+| 5 | `p4-w5-vpc-networking.md` | Skill Builder labs *(verify)* | CIDR math: subnet contains an IP, split a /16 into /24s (`ipaddress` is allowed, but write it by hand once) | Draw the QuizLab VPC |
+| 6 | `p4-w6-terraform.md` | Terraform tutorials are hands-on | Plan diff quiz (create/update/replace); dependency order as a topo sort (reuse Phase 1) | Remote state + VPC module |
+| 7 | `p4-w7-ecs-rds.md` | AWS getting-started guides | ECS concepts quiz (cluster/service/task) | Public URL serving `/docs` |
+| 8 | `p4-w8-deployments-12factor.md` | none | Rolling vs blue/green quizzes; config from env vars | 12-factor audit |
+| 9 | `p4-w9-sre-slos.md` | none | Error budget calculator; SLI from a log sample | 2 SLOs + CloudWatch alarm |
+| 10 | `p4-w10-security-cost.md` | Well-Architected has none | Monthly cost estimator for the stack | Threat list + cost plan; destroy/apply drill |
+
+### Phase 5: Data engineering ★ (W48–W61, 14 lessons)
+
+Rebuild the core ideas (idempotency, SCD, windows, dedupe) in Python/SQL. Airflow, dbt, Spark and Kinesis are challenges.
+
+| Wk | Lesson file | Material's own exercises | In-app exercise ideas | Challenges |
+|---|---|---|---|---|
+| 1 | `p5-w1-de-lifecycle.md` | FoDE has none | Lifecycle-stage quizzes with QuizLab examples | Lifecycle map |
+| 2 | `p5-w2-storage-encoding.md` | DDIA has none | Row vs column scan cost simulation; schema evolution (backward/forward-compatible quiz) | Why columnar is fast |
+| 3 | `p5-w3-ingestion.md` | none | **Incremental extract with a watermark**, re-run safe | Ingestion patterns table |
+| 4 | `p5-w4-lakes-table-formats.md` | Iceberg docs have none | Hive-style partition paths; a snapshot/manifest model of a table format | Table format vs plain Parquet |
+| 5 | `p5-w5-orchestration.md` | Airflow tutorial is hands-on | DAG runner with retries (reuse topo sort); **backfill** that doesn't duplicate | Idempotency rules |
+| 6 | `p5-w6-dimensional-modeling.md` | Kimball has case studies, not exercises | `sql-exercise`: star-schema queries; grain quizzes | Bus matrix |
+| 7 | `p5-w7-scd.md` | none | **SCD type 2 merge** in Python and in SQL | SCD 1/2/3 examples |
+| 8 | `p5-w8-dbt.md` | **dbt Fundamentals** course has hands-on steps *(verify)* | `ref()` graph ordering; materialization quizzes | dbt project runs on DuckDB |
+| 9 | `p5-w9-data-quality.md` | none | Write the dbt-style tests (unique, not_null, relationships) as Python checks | Data-quality checklist; data CI |
+| 10 | `p5-w10-batch-spark.md` | **DE Zoomcamp** batch homework *(verify)* | MapReduce word count with an explicit shuffle step | Explain a shuffle |
+| 11 | `p5-w11-spark-performance.md` | Learning Spark has none | Skew simulation (partition sizes); broadcast vs shuffle join cost | Spark tuning checklist |
+| 12 | `p5-w12-streaming.md` | DE Zoomcamp streaming homework *(verify)* | Tumbling-window aggregation; dedupe by `event_id` with at-least-once delivery | At-least-once vs exactly-once |
+| 13 | `p5-w13-distributed-data.md` | none | Consistent hashing ring; quorum read/write quiz (R + W > N) | Where these show up on AWS |
+| 14 | `p5-w14-serving-governance.md` | none | Pseudonymize PII with a keyed hash (HMAC) | PII and access plan |
+
+### Phase 6: Data science & ML (W63–W72, 10 lessons)
+
+Phase 6 needs NumPy/pandas in `pybox` (see "Engine work" below). Until then, use stdlib (`random`, `statistics`, `math`), which is enough for the stats weeks.
+
+| Wk | Lesson file | Material's own exercises | In-app exercise ideas | Challenges |
+|---|---|---|---|---|
+| 1 | `p6-w1-probability-clt.md` | **Think Stats** chapter exercises *(verify)* | Simulate the CLT with `random`; expectation quizzes | CLT notebook |
+| 2 | `p6-w2-inference-bootstrap.md` | Think Stats exercises | **Bootstrap CI** from scratch; p-value by permutation test | Bootstrap vs formula |
+| 3 | `p6-w3-ab-testing.md` | Kohavi has none | Sample size calculator; a "peeking" simulation that shows false positives growing | A/B test plan |
+| 4 | `p6-w4-linalg-gradient-descent.md` | 3Blue1Brown has a few puzzles; **ISLP ch. 3 applied exercises** | Gradient descent for a line fit, in pure Python | Derive the logistic loss gradient |
+| 5 | `p6-w5-logistic-irt.md` | ISLP ch. 4 exercises | **Rasch model** probability and log-likelihood; difficulty vs % correct quiz | IRT explanation |
+| 6 | `p6-w6-evaluation-leakage.md` | ISLP ch. 5; Hands-On ML ch. 2–3 exercises | AUC by hand; GroupKFold split by student (no leakage) | Leakage traps list |
+| 7 | `p6-w7-trees-boosting-bkt.md` | ISLP ch. 8; Hands-On ML ch. 6–7 | Gini impurity and the best split; a BKT update step | Boosting vs bagging |
+| 8 | `p6-w8-ml-lifecycle.md` | none | Experiment-tracking quiz; reproducibility (seeds) | Model-versioning rules |
+| 9 | `p6-w9-unsupervised.md` | ISLP ch. 12 exercises | k-means from scratch (2-D points) | When clustering is meaningless |
+| 10 | `p6-w10-production-ml.md` | none | **PSI drift metric**; training/serving skew quiz | Drift monitoring plan |
+
+### Phase 7: AI engineering (W74–W85, 12 lessons)
+
+Karpathy's videos are code-alongs, so the lesson says "build it from a blank file" and checks small pieces. LLM calls are challenges, or could use the existing tutor plumbing later.
+
+| Wk | Lesson file | Material's own exercises | In-app exercise ideas | Challenges |
+|---|---|---|---|---|
+| 1 | `p7-w1-backprop.md` | Zero to Hero video exercises *(verify)* | A `Value` class with `+`, `*`, `tanh` and `backward()` (micrograd core) | Backprop on a 3-node graph |
+| 2 | `p7-w2-language-models.md` | makemore exercises in the video descriptions *(verify)* | Bigram counts → probabilities → sampling; negative log-likelihood | What an embedding *is* |
+| 3 | `p7-w3-attention.md` | none | Scaled dot-product attention on small lists (softmax by hand) | Own attention diagram |
+| 4 | `p7-w4-prompting.md` | **Anthropic courses** have exercises *(verify)* | Prompt-template quizzes; spot the ambiguous prompt | Prompt checklist |
+| 5 | `p7-w5-embeddings-vector-search.md` | none | Cosine similarity + brute-force top-k; chunking with overlap | Chunking trade-offs |
+| 6 | `p7-w6-rag.md` | none | **Hybrid score fusion** (BM25 + vector, reciprocal rank fusion) | RAG failure taxonomy |
+| 7 | `p7-w7-evals.md` | none | recall@k and MRR; judge agreement (Cohen's kappa) | Tutor eval plan |
+| 8 | `p7-w8-structured-output-tools.md` | Claude API docs have none | Validate tool-call JSON against a schema; a tool dispatcher | Tools vs plain prompts |
+| 9 | `p7-w9-agents.md` | none | Agent loop with a step limit and fake tools | Workflow vs agent |
+| 10 | `p7-w10-finetune-vs-rag.md` | none | Decision quizzes | Decision tree for QuizLab |
+| 11 | `p7-w11-cost-latency.md` | none | Cost-per-request calculator; cache-hit savings | Cost model |
+| 12 | `p7-w12-llm-safety.md` | OWASP LLM Top 10 has none | Prompt-injection detector heuristics + their limits; PII scrubber | Tutor threat model |
+
+### Phase 8: Capstone (W87–W94, 8 lessons)
+
+Mostly challenges and quizzes. Week 4 can be a big `sql-exercise` and `py-exercise` drill lesson.
+
+| Wk | Lesson file | Material's own exercises | In-app ideas | Challenges |
+|---|---|---|---|---|
+| 1 | `p8-w1-system-design-method.md` | **System Design Primer** practice questions | Back-of-the-envelope estimate quizzes | 6-step design template |
+| 2 | `p8-w2-data-system-design.md` | DDIA practice prompts | none | 3 written designs |
+| 3 | `p8-w3-ml-system-design.md` | Chip Huyen's ML interviews book questions | none | 2 written designs |
+| 4 | `p8-w4-interview-drills.md` | **DataLemur**, LeetCode SQL 50 | 10 timed `sql-exercise` + 5 `py-exercise` drills, mixed from earlier phases | 20 timed problems |
+| 5 | `p8-w5-behavioral.md` | none | STAR structure quiz | Story bank (8 stories) |
+| 6–8 | `p8-w6…w8-*.md` | none | none | Mock interviews, writing, job-search checklists |
+
+### Engine work these phases need
+
+Do these just before the phase that needs them, not now.
+
+- [ ] **`kind: tests` exercise** (Phase 3 wk 6, Clean Code ch. 9): the learner writes the tests, and they are graded against mutants.
+- [ ] **Allowed packages in `pybox`** (Phase 6–7): for example `packages: numpy` in an exercise, run with `uv run --with numpy` instead of the bare interpreter. Keep the 3 s limit, but allow for the slower import.
+- [ ] **Performance test helper** (Phase 1 wk 3, 7): a clearer message than "Stopped after 3 s" when a slow-but-correct solution times out, for example a `timeout_message:` key.
+- [ ] **Optional Postgres engine for `sql-exercise`** (Phase 2 wk 4–5): run against the learner's Docker Postgres when it's up, and fall back to SQLite.
+- [ ] **Tests for the app**, including the "every lesson passes `check_lesson()`" check from section 3, before the lesson count grows past ~20.
+
+### Rounds
+
+| Round | Lessons | Write before |
+|---|---|---|
+| ✅ 1 | Phase 0 (wk 1–2) | done 2026-12-05 |
+| 2 | Phase 1 wk 1–4 | 2026-12-21 |
+| 3 | Phase 1 wk 5–8 | 2027-01-18 |
+| 4 | Phase 1 wk 9–12 | 2027-02-15 |
+| 5 | Phase 2 (8) | 2027-03-22 |
+| 6 | Phase 3 (10) | 2027-05-24 |
+| 7 | Phase 4 (10) | 2027-08-09 |
+| 8 | Phase 5 (14, in 2–3 batches) | 2027-10-25 |
+| 9 | Phase 6 (10) + `pybox` packages | 2028-02-07 |
+| 10 | Phase 7 (12) | 2028-04-24 |
+| 11 | Phase 8 (8) | 2028-07-24 |
+
 ## How to ask Claude to continue
 
 Use prompts like:
 - "Make Clean Code chapter 7 interactive, following `docs/learning-app-roadmap.md`."
 - "Do the quick fixes in section 1 of the roadmap."
+- "Write round 2 of the learning-path lessons (section 5 of the roadmap)."
 
-After each item, tick its box here and update the [clean-code README](../cs-foundation/lessons/clean-code/README.md) roadmap table.
+After each item, tick its box here and update the [clean-code README](../cs-foundation/lessons/clean-code/README.md) roadmap table (Clean Code) or the **Rounds** table above (path lessons).

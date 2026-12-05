@@ -11,8 +11,10 @@ Get the tools and habits in place so the next 90 weeks run smoothly. That means 
 
 | Week | Topic | Resource | Output |
 |---|---|---|---|
-| 1 | Shell, shell tools & scripting, editors | [MIT Missing Semester](https://missing.csail.mit.edu/) lectures 1–3 | Notes + a cheat sheet of 20 commands I actually use |
-| 2 | Git data model, branches, rebase vs merge; debugging & profiling | Missing Semester lectures 6–7 + [Pro Git ch. 1–3](https://git-scm.com/book/en/v2) | Explain in writing what a commit, branch and HEAD *are* |
+| 1 | Shell, shell tools & scripting, editors | [MIT Missing Semester 2026](https://missing.csail.mit.edu/2026/) lectures 1–3 (shell, command-line environment, development environment) | Notes + a cheat sheet of 20 commands I actually use |
+| 2 | Git data model, branches, rebase vs merge; debugging & profiling | Missing Semester 2026 lectures 4–5 (debugging & profiling, Git) + [Pro Git ch. 1–3](https://git-scm.com/book/en/v2) | Explain in writing what a commit, branch and HEAD *are* |
+
+Each week has an interactive lesson on the tracker's **Learn** page: [week 1](../lessons/p0-w1-shell-and-scripting.md), [week 2](../lessons/p0-w2-git-and-debugging.md).
 
 ## Project track
 

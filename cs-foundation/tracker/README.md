@@ -19,7 +19,7 @@ It opens at <http://localhost:8501> and only accepts connections from this compu
 | **Dashboard** | This week's phase and status, progress bars (phase tasks, phase time used, whole path), metrics (tasks done, hours vs target, study streak, overdue), a study-hours chart with your target line, *Next up* tasks, and a **plan map** heatmap of every week |
 | **This week** | Step through weeks with ◀ ▶ / *Now*; tick theory and project tasks; log study sessions; write the weekly journal |
 | **Plan** | Timeline of all phases, **search across every task**, filter All/Open/Done, switch phases, and the *Done when* checklist |
-| **Learn** | Interactive lessons from [../lessons/](../lessons/): explanations, quick-check quizzes, and **SQL exercises checked automatically** (Run, hints one at a time, solution after your first try), plus a free SQL sandbox. A lesson linked to the current week gets an *Open lesson* button on **This week** |
+| **Learn** | Interactive lessons from [../lessons/](../lessons/): explanations, quick-check quizzes, **SQL and Python exercises checked automatically** (Run, hints one at a time, solution after your first try), a free SQL sandbox, and **challenges** for work outside the app (terminal, Git, project tasks) that you tick off step by step. One lesson per week of the path, starting with Phase 0. A lesson linked to the current week gets an *Open lesson* button on **This week** |
 | **Clean Code** (sidebar group *Deep Concepts*) | *Clean Code* by Robert C. Martin, chapter by chapter, with **Python** examples ([../lessons/clean-code/](../lessons/clean-code/README.md)). Spot-the-smell quizzes, **refactor** exercises (tests must stay green while automatic smell checks go from red to green), and **write-to-spec** exercises. Self-paced, not tied to a week |
 | **Review** | Flashcards built from the recall questions in your journal. Answer first, check your notes, then mark *Got it* or *Again* |
 | **Journal** | Every week's journal and study sessions; delete a session logged by mistake |
@@ -39,7 +39,7 @@ Small rewards: a toast after each tick, and balloons when you finish a week.
 |---|---|
 | `app.py` | Entry point: navigation, sidebar |
 | `views.py` | Dashboard, This week, Plan, Review, Journal, and shared widgets |
-| `learn.py` | The Learn and Clean Code pages: lesson list, quizzes, SQL and Python exercises, sandbox |
+| `learn.py` | The Learn and Clean Code pages: lesson list, quizzes, SQL and Python exercises, sandbox, challenges |
 | `lessons.py` | Reads lessons from [../lessons/](../lessons/) (format: [lessons README](../lessons/README.md)) |
 | `sqlbox.py` | Runs lesson SQL in a fresh in-memory SQLite database and checks results |
 | `pybox.py` | Runs lesson Python and its tests in a separate process (3 s limit), and checks code smells with `ast` |

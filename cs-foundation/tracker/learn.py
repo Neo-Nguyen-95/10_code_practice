@@ -17,7 +17,7 @@ import pybox
 import sqlbox
 import store
 import tutor
-from lessons import Exercise, Lesson, PyExercise, Quiz, Sandbox
+from lessons import Challenge, Exercise, Lesson, PyExercise, Quiz, Sandbox
 from views import Ctx, flash, get_ctx
 
 # Monospace font in the code editors (each editor sits in a container keyed "codeed-...").
@@ -174,7 +174,7 @@ def lesson_view(ctx: Ctx, lesson: Lesson) -> None:
     graded = [b.id for b in lesson.graded]
     done = store.lesson_done_ids(ctx.state, lesson.slug) & set(graded)
     if graded:
-        st.progress(len(done) / len(graded), text=f"{len(done)}/{len(graded)} quick checks and exercises done")
+        st.progress(len(done) / len(graded), text=f"{len(done)}/{len(graded)} quick checks, exercises and challenges done")
 
     if lesson.setup:
         with st.expander("Tables in this lesson", icon=":material/table_chart:"):
@@ -197,6 +197,8 @@ def lesson_view(ctx: Ctx, lesson: Lesson) -> None:
             sandbox_block(ctx, lesson, block)
         elif isinstance(block, PyExercise):
             py_exercise_block(ctx, lesson, block)
+        elif isinstance(block, Challenge):
+            challenge_block(ctx, lesson, block)
 
     if _lesson_entry(ctx, lesson.slug).get("completed"):
         st.success("You finished this lesson. Come back in a week and redo the exercises from a blank editor.",
@@ -240,6 +242,24 @@ def quiz_block(ctx: Ctx, lesson: Lesson, quiz: Quiz) -> None:
                 st.info(_md(quiz.explanation), icon=":material/lightbulb:")
             elif result is False and st.toggle("Show the explanation", key=f"{key}:explain"):
                 st.info(_md(quiz.explanation), icon=":material/lightbulb:")
+
+
+def challenge_block(ctx: Ctx, lesson: Lesson, ch: Challenge) -> None:
+    key = f"challenge:{lesson.slug}:{ch.id}"
+    saved = _lesson_entry(ctx, lesson.slug).get("challenge", {}).get(ch.id, {}).get("steps", [])
+    saved = (list(saved) + [False] * len(ch.steps))[:len(ch.steps)]   # steps may have been added/removed
+    with st.container(border=True):
+        st.markdown(f":material/flag: **Challenge: {ch.title}**"
+                    + ("  :green-badge[:material/check: done]" if all(saved) else ""))
+        if ch.intro:
+            st.markdown(_md(ch.intro))
+        ticks = [st.checkbox(_md(step), value=saved[i], key=f"{key}:step{i}") for i, step in enumerate(ch.steps)]
+        if ticks != saved:
+            state = store.update(lambda s: store.record_challenge(s, lesson.slug, ch.id, ticks))
+            _after_record(lesson, state)
+            st.rerun()
+        if all(ticks) and ch.note:
+            st.info(_md(ch.note), icon=":material/lightbulb:")
 
 
 def _bump(key: str) -> None:
