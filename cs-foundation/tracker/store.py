@@ -10,7 +10,8 @@ Shape of progress.json (version 2):
     logs      {"12": {"learned": "...", "recall": "...", ...}}      # weekly journal, key = global week
     sessions  [{"id": "...", "date": "...", "week": 12, "track": "theory", "minutes": 60, "note": "..."}]
     reviews   {card_id: {"box": 2, "last": "2027-03-01"}}           # flashcard progress
-    lessons   {lesson_slug: {"quiz": {quiz_id: {...}}, "sql": {exercise_id: {...}}, "completed": "..."}}
+    lessons   {lesson_slug: {"quiz": {quiz_id: {...}}, "sql": {exercise_id: {...}},
+                             "py": {exercise_id: {...}}, "completed": "..."}}
     settings  {"weekly_target_hours": 9}
 """
 
@@ -140,8 +141,17 @@ def record_sql(state: dict, slug: str, exercise_id: str, query: str, solved: boo
         rec["solved"], rec["date"] = True, date.today().isoformat()
 
 
-def record_solution_viewed(state: dict, slug: str, exercise_id: str) -> None:
-    rec = _lesson(state, slug)["sql"].setdefault(exercise_id, {"attempts": 0, "solved": False})
+def record_py(state: dict, slug: str, exercise_id: str, code: str, solved: bool) -> None:
+    rec = _lesson(state, slug).setdefault("py", {}).setdefault(exercise_id, {"attempts": 0, "solved": False})
+    rec["attempts"] += 1
+    rec["last_code"] = code
+    if solved and not rec["solved"]:
+        rec["solved"], rec["date"] = True, date.today().isoformat()
+
+
+def record_solution_viewed(state: dict, slug: str, exercise_id: str, kind: str = "sql") -> None:
+    """kind is "sql" or "py": the lesson key the exercise is stored under."""
+    rec = _lesson(state, slug).setdefault(kind, {}).setdefault(exercise_id, {"attempts": 0, "solved": False})
     rec["viewed_solution"] = True
 
 
@@ -150,10 +160,11 @@ def save_sandbox(state: dict, slug: str, sandbox_id: str, query: str) -> None:
 
 
 def lesson_done_ids(state: dict, slug: str) -> set[str]:
-    """Ids of the quizzes answered correctly and exercises solved in a lesson."""
+    """Ids of the quizzes answered correctly and exercises (SQL or Python) solved in a lesson."""
     entry = state["lessons"].get(slug, {})
     return ({k for k, v in entry.get("quiz", {}).items() if v.get("correct")}
-            | {k for k, v in entry.get("sql", {}).items() if v.get("solved")})
+            | {k for k, v in entry.get("sql", {}).items() if v.get("solved")}
+            | {k for k, v in entry.get("py", {}).items() if v.get("solved")})
 
 
 def mark_lesson_completed(state: dict, slug: str) -> None:

@@ -99,6 +99,7 @@ flowchart LR
 - [tracker/](tracker/README.md): **local website** to tick off tasks and log each week. Run it with `uv run --with streamlit streamlit run cs-foundation/tracker/app.py`
 - [progress.md](progress.md): Markdown version of the weekly tracker (optional if you use the website)
 - [phases/](phases/): one detailed file per phase with week-by-week theory and project tables
+- [lessons/](lessons/README.md): interactive lessons for the tracker's **Learn** page (SQL) and **Clean Code** page ([lessons/clean-code/](lessons/clean-code/README.md): the ideas of *Clean Code*, chapter by chapter, with Python exercises). Clean Code is self-paced and runs alongside any phase
 
 ## Optional certifications
 

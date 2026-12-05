@@ -1,7 +1,7 @@
 """Learning tracker — a small local website for my learning path.
 
-The plan comes from ../phases/*.md (plan.py); lessons from ../lessons/*.md
-(lessons.py, run by learn.py and sqlbox.py). My progress is saved in
+The plan comes from ../phases/*.md (plan.py); lessons from ../lessons/ (lessons.py,
+run by learn.py with sqlbox.py for SQL and pybox.py for Python). My progress is saved in
 progress.json next to this file (store.py). Other pages live in views.py and
 charts in charts.py.
 
@@ -36,12 +36,14 @@ pages = {
     "week": st.Page(views.this_week, title="This week", icon=":material/calendar_today:", url_path="week"),
     "plan": st.Page(views.plan_page, title="Plan", icon=":material/map:", url_path="plan"),
     "learn": st.Page(learn.learn_page, title="Learn", icon=":material/school:", url_path="learn"),
+    "clean": st.Page(learn.clean_code_page, title="Clean Code", icon=":material/auto_fix_high:",
+                     url_path="clean-code"),
     "review": st.Page(views.review, title="Review", icon=":material/style:", url_path="review"),
     "journal": st.Page(views.journal, title="Journal", icon=":material/edit_note:", url_path="journal"),
 }
 nav = st.navigation({
     "Track": [pages["dashboard"], pages["week"], pages["plan"]],
-    "Learn": [pages["learn"], pages["review"], pages["journal"]],
+    "Learn": [pages["learn"], pages["clean"], pages["review"], pages["journal"]],
 })
 
 with st.sidebar:

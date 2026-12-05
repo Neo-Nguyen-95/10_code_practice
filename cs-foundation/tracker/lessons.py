@@ -1,7 +1,9 @@
 """Read interactive lessons from ../lessons/*.md.
 
 A lesson is Markdown with front matter plus special fenced blocks
-(quiz, sql-setup, sql-exercise, sql-sandbox). See ../lessons/README.md for the format.
+(quiz, sql-setup, sql-exercise, sql-sandbox, py-exercise). See ../lessons/README.md
+for the format. Lessons in subfolders (like lessons/clean-code/) are read too; the
+front matter `section:` says which page shows them.
 """
 
 from __future__ import annotations
@@ -10,10 +12,11 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import pybox
 import sqlbox
 
 LESSONS_DIR = Path(__file__).resolve().parent.parent / "lessons"
-SPECIAL = ("quiz", "sql-setup", "sql-exercise", "sql-sandbox")
+SPECIAL = ("quiz", "sql-setup", "sql-exercise", "sql-sandbox", "py-exercise")
 FENCE = re.compile(r"^```(" + "|".join(SPECIAL) + r")[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 
 
@@ -51,7 +54,20 @@ class Sandbox:
     starter: str
 
 
-Block = str | Quiz | Exercise | Sandbox   # str = plain Markdown
+@dataclass
+class PyExercise:
+    id: str
+    title: str
+    kind: str                       # "refactor" (make smelly code clean) or "spec" (write it from a prompt)
+    prompt: str
+    hints: list[str]
+    checks: list[tuple[str, str]]   # smell rules, see pybox.RULES
+    starter: str
+    tests: str
+    solution: str
+
+
+Block = str | Quiz | Exercise | Sandbox | PyExercise   # str = plain Markdown
 
 
 @dataclass
@@ -63,16 +79,21 @@ class Lesson:
     week: int | None
     minutes: int | None
     summary: str
+    section: str = "main"
+    chapter: int | None = None
+    draft: bool = False
     setup: str = ""
     blocks: list[Block] = field(default_factory=list)
 
     @property
-    def graded(self) -> list[Quiz | Exercise]:
-        return [b for b in self.blocks if isinstance(b, (Quiz, Exercise))]
+    def graded(self) -> list[Quiz | Exercise | PyExercise]:
+        return [b for b in self.blocks if isinstance(b, (Quiz, Exercise, PyExercise))]
 
     @property
     def where(self) -> str:
         parts = []
+        if self.chapter is not None:
+            parts.append(f"Chapter {self.chapter}")
         if self.phase is not None:
             parts.append(f"Phase {self.phase}" + (f" · week {self.week}" if self.week else ""))
         if self.minutes:
@@ -100,7 +121,7 @@ def parse_front_matter(text: str, name: str) -> tuple[dict[str, str], str]:
         if sep:
             key = key.strip()
             # "phase: 2   # comment" is allowed for the number fields
-            meta[key] = value.split("#")[0].strip() if key in ("phase", "week", "minutes") else value.strip()
+            meta[key] = value.split("#")[0].strip() if key in ("phase", "week", "minutes", "chapter") else value.strip()
     if not meta.get("title"):
         raise LessonError(f"{name}: front matter needs a title")
     return meta, text[match.end():]
@@ -152,6 +173,43 @@ def parse_sandbox(body: str, seen: dict[str, int]) -> Sandbox:
     return Sandbox(_unique("x-" + slugify(title), seen), title, "\n".join(lines).strip())
 
 
+PY_PART = re.compile(r"^--- (starter|tests|solution)[ \t]*$", re.M)
+
+
+def parse_py_exercise(body: str, seen: dict[str, int], where: str) -> PyExercise:
+    pieces = PY_PART.split(body)
+    head, parts = pieces[0], dict(zip(pieces[1::2], pieces[2::2]))
+    missing = [name for name in ("starter", "tests", "solution") if name not in parts]
+    if missing:
+        raise LessonError(f"{where}: a py-exercise needs `--- starter`, `--- tests` and `--- solution` parts "
+                          f"(missing: {', '.join(missing)})")
+    title, kind, hints, checks, prompt = "", "spec", [], [], []
+    for line in head.splitlines():
+        key = re.match(r"^(title|kind|hint|check):\s*(.*)$", line)
+        if not key:
+            prompt.append(line)
+            continue
+        name, value = key.group(1), key.group(2).strip()
+        if name == "title":
+            title = value
+        elif name == "kind":
+            if value not in ("refactor", "spec"):
+                raise LessonError(f"{where}: kind must be `refactor` or `spec`, not `{value}`")
+            kind = value
+        elif name == "hint":
+            hints.append(value)
+        else:
+            try:
+                checks.append(pybox.parse_rule(value))
+            except ValueError as err:
+                raise LessonError(f"{where}: {err}") from None
+    prompt_md = "\n".join(prompt).strip()
+    title = title or prompt_md.split("\n")[0][:60]
+    code = {name: text.strip("\n") + "\n" for name, text in parts.items()}
+    return PyExercise(_unique("p-" + slugify(title), seen), title, kind, prompt_md, hints, checks,
+                      code["starter"], code["tests"], code["solution"])
+
+
 def load_lesson(path: Path) -> Lesson:
     meta, body = parse_front_matter(path.read_text(encoding="utf-8"), path.name)
 
@@ -160,7 +218,8 @@ def load_lesson(path: Path) -> Lesson:
         return int(value) if value.isdigit() else None
 
     lesson = Lesson(path.stem, path, meta["title"], as_int("phase"), as_int("week"), as_int("minutes"),
-                    meta.get("summary", ""))
+                    meta.get("summary", ""), section=meta.get("section", "main") or "main",
+                    chapter=as_int("chapter"), draft=meta.get("draft", "").lower() in ("true", "yes", "1"))
     seen: dict[str, int] = {}
     position = 0
     for n, match in enumerate(FENCE.finditer(body), start=1):
@@ -175,6 +234,8 @@ def load_lesson(path: Path) -> Lesson:
             lesson.blocks.append(parse_exercise(content, seen, where))
         elif kind == "sql-sandbox":
             lesson.blocks.append(parse_sandbox(content, seen))
+        elif kind == "py-exercise":
+            lesson.blocks.append(parse_py_exercise(content, seen, where))
         else:
             lesson.setup += content
         position = match.end()
@@ -184,8 +245,28 @@ def load_lesson(path: Path) -> Lesson:
     return lesson
 
 
+def check_py_exercise(ex: PyExercise) -> list[str]:
+    """A solution must pass its tests and checks. A refactor starter must pass the
+    tests too (same behaviour) but break at least one check (something to fix)."""
+    problems = []
+    report = pybox.run_tests(ex.solution, ex.tests)
+    if not report.ok:
+        problems.append(f"Solution of “{ex.title}” fails its tests: {report.error or report.failed or 'no tests ran'}")
+    smells = pybox.check_smells(ex.solution, ex.checks)
+    if smells:
+        problems.append(f"Solution of “{ex.title}” breaks its own checks: {'; '.join(smells)}")
+    if ex.kind == "refactor":
+        report = pybox.run_tests(ex.starter, ex.tests)
+        if not report.ok:
+            problems.append(f"Starter of refactor “{ex.title}” should pass the tests: "
+                            f"{report.error or report.failed or 'no tests ran'}")
+        if not pybox.check_smells(ex.starter, ex.checks):
+            problems.append(f"Starter of refactor “{ex.title}” passes every check, so there is nothing to fix.")
+    return problems
+
+
 def check_lesson(lesson: Lesson) -> list[str]:
-    """Problems an author should fix: broken setup SQL or a failing solution."""
+    """Problems an author should fix: broken setup SQL, a failing solution, a refactor with nothing to fix."""
     if not lesson.setup and any(isinstance(b, (Exercise, Sandbox)) for b in lesson.blocks):
         return ["The lesson has SQL exercises but no sql-setup block."]
     problems = []
@@ -194,18 +275,26 @@ def check_lesson(lesson: Lesson) -> list[str]:
             result = sqlbox.run(lesson.setup, block.solution)
             if result.error:
                 problems.append(f"Solution of “{block.title}” fails: {result.error}")
+        elif isinstance(block, PyExercise):
+            problems += check_py_exercise(block)
     return problems
 
 
-def load_lessons(lessons_dir: Path = LESSONS_DIR) -> tuple[list[Lesson], list[str]]:
-    """Return (lessons sorted by phase/week, error messages for files that failed)."""
+def load_lessons(lessons_dir: Path = LESSONS_DIR, section: str | None = None) -> tuple[list[Lesson], list[str]]:
+    """Return (lessons sorted by phase/week or chapter, error messages for files that failed).
+
+    With `section`, only lessons whose front matter `section:` matches (default "main").
+    Errors are always returned for every file: a broken file has no known section.
+    """
     lessons, errors = [], []
-    for path in sorted(lessons_dir.glob("*.md")):
+    for path in sorted([*lessons_dir.glob("*.md"), *lessons_dir.glob("*/*.md")]):
         if path.name.lower() == "readme.md" or path.name.startswith("_"):
             continue
         try:
             lessons.append(load_lesson(path))
         except LessonError as err:
             errors.append(str(err))
-    lessons.sort(key=lambda l: (l.phase if l.phase is not None else 99, l.week or 0, l.slug))
+    if section is not None:
+        lessons = [lesson for lesson in lessons if lesson.section == section]
+    lessons.sort(key=lambda l: (l.phase if l.phase is not None else 99, l.chapter or 0, l.week or 0, l.slug))
     return lessons, errors

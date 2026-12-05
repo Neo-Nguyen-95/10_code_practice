@@ -1,21 +1,27 @@
-"""The Learn page: interactive lessons from ../lessons/*.md."""
+"""The Learn and Clean Code pages: interactive lessons from ../lessons/.
+
+Both pages share the same code; a lesson's front matter `section:` decides
+which page lists it ("main" -> Learn, "clean-code" -> Clean Code).
+"""
 
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
 import lessons as lessons_mod
+import pybox
 import sqlbox
 import store
-from lessons import Exercise, Lesson, Quiz, Sandbox
+from lessons import Exercise, Lesson, PyExercise, Quiz, Sandbox
 from views import Ctx, flash, get_ctx
 
-# Monospace font in the SQL editors (each editor sits in a container keyed "sqled-...").
+# Monospace font in the code editors (each editor sits in a container keyed "codeed-...").
 EDITOR_CSS = """<style>
-[class*="st-key-sqled-"] textarea {
+[class*="st-key-codeed-"] textarea {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.88rem; line-height: 1.5;
 }
@@ -51,37 +57,70 @@ def _after_record(lesson: Lesson, state: dict) -> None:
         flash("Lesson complete — well done!", "🎓", balloons=True)
 
 
-def _open(slug: str) -> None:
-    st.session_state["lesson"] = slug
+def _open_key(section: str) -> str:
+    """Session key holding the open lesson. "lesson" for the main page (This week uses it too)."""
+    return "lesson" if section == "main" else f"lesson:{section}"
 
 
-def _close() -> None:
-    st.session_state.pop("lesson", None)
+def _open(section: str, slug: str) -> None:
+    st.session_state[_open_key(section)] = slug
+
+
+def _close(section: str) -> None:
+    st.session_state.pop(_open_key(section), None)
     st.query_params.clear()
 
 
+@st.cache_data(show_spinner="Checking the lesson's exercises…", max_entries=50)
+def _author_problems(path: str, text: str) -> list[str]:
+    """check_lesson runs every Python solution in a subprocess: cache it until the file changes."""
+    del text   # only part of the cache key
+    return lessons_mod.check_lesson(lessons_mod.load_lesson(Path(path)))
+
+
 # ---------------------------------------------------------------------------
-# Page
+# Pages
 # ---------------------------------------------------------------------------
 
+SECTIONS = {
+    "main": ("Learn", "Interactive lessons: read, answer quick checks, and write real queries that are checked "
+                      "automatically.", lessons_mod.LESSONS_DIR / "README.md"),
+    "clean-code": ("Clean Code in Python",
+                   "The ideas of *Clean Code* (Robert C. Martin), one chapter at a time, with Python examples. "
+                   "Spot the smell, refactor messy code until the tests pass and the smells are gone, "
+                   "and write clean functions from a spec.",
+                   lessons_mod.LESSONS_DIR / "clean-code" / "README.md"),
+}
+
+
 def learn_page() -> None:
+    lessons_page("main")
+
+
+def clean_code_page() -> None:
+    lessons_page("clean-code")
+
+
+def lessons_page(section: str) -> None:
     ctx = get_ctx()
-    all_lessons, errors = lessons_mod.load_lessons()
+    all_lessons, errors = lessons_mod.load_lessons(section=section)
     for error in errors:
         st.error(error, icon=":material/error:")
     by_slug = {lesson.slug: lesson for lesson in all_lessons}
-    slug = st.session_state.get("lesson") or st.query_params.get("lesson")
+    key = _open_key(section)
+    slug = st.session_state.get(key) or st.query_params.get("lesson")
     if slug in by_slug:
-        st.session_state["lesson"] = slug
+        st.session_state[key] = slug
         st.query_params["lesson"] = slug   # so a browser refresh keeps the lesson open
         lesson_view(ctx, by_slug[slug])
     else:
-        lesson_list(ctx, all_lessons)
+        lesson_list(ctx, section, all_lessons)
 
 
-def lesson_list(ctx: Ctx, all_lessons: list[Lesson]) -> None:
-    st.title("Learn", anchor=False)
-    st.caption("Interactive lessons: read, answer quick checks, and write real queries that are checked automatically.")
+def lesson_list(ctx: Ctx, section: str, all_lessons: list[Lesson]) -> None:
+    title, caption, readme = SECTIONS[section]
+    st.title(title, anchor=False)
+    st.caption(caption)
     if not all_lessons:
         st.info("No lessons yet. Add a Markdown file to `cs-foundation/lessons/` (see the README there).",
                 icon=":material/school:")
@@ -100,27 +139,34 @@ def lesson_list(ctx: Ctx, all_lessons: list[Lesson]) -> None:
                     st.badge("This week", icon=":material/today:", color="blue")
                 if completed:
                     st.badge(f"Completed {completed}", icon=":material/check:", color="green")
+                if lesson.draft:
+                    st.badge("Outline: exercises coming", icon=":material/edit_note:", color="orange")
             if lesson.summary:
                 st.caption(lesson.summary)
             if graded:
                 st.progress(done / len(graded), text=f"{done}/{len(graded)} checks done")
-            st.button("Continue" if done and not completed else ("Review" if completed else "Start"),
-                      key=f"open-{lesson.slug}", on_click=_open, args=(lesson.slug,),
-                      type="primary", icon=":material/arrow_forward:")
+            label = "Read" if lesson.draft else (
+                "Continue" if done and not completed else ("Review" if completed else "Start"))
+            st.button(label, key=f"open-{lesson.slug}", on_click=_open, args=(section, lesson.slug),
+                      type="secondary" if lesson.draft else "primary", icon=":material/arrow_forward:")
 
-    readme = lessons_mod.LESSONS_DIR / "README.md"
     if readme.exists():
-        with st.expander("How to write a lesson", icon=":material/edit_note:"):
+        label = "How to write a lesson" if section == "main" else "About this section and the chapter roadmap"
+        with st.expander(label, icon=":material/edit_note:"):
             st.markdown(_md(readme.read_text(encoding="utf-8")))
 
 
 def lesson_view(ctx: Ctx, lesson: Lesson) -> None:
     st.html(EDITOR_CSS)
-    st.button("All lessons", icon=":material/arrow_back:", on_click=_close, type="tertiary", key="lesson-back")
+    st.button("All lessons", icon=":material/arrow_back:", on_click=_close, args=(lesson.section,),
+              type="tertiary", key="lesson-back")
     st.title(lesson.title, anchor=False)
     if lesson.where:
         st.caption(lesson.where)
-    for problem in lessons_mod.check_lesson(lesson):
+    if lesson.draft:
+        st.info("This chapter is an outline for now: read the key ideas. Quizzes and exercises come later.",
+                icon=":material/edit_note:")
+    for problem in _author_problems(str(lesson.path), lesson.path.read_text(encoding="utf-8")):
         st.error(problem, icon=":material/error:")
 
     graded = [b.id for b in lesson.graded]
@@ -147,6 +193,8 @@ def lesson_view(ctx: Ctx, lesson: Lesson) -> None:
             exercise_block(ctx, lesson, block)
         elif isinstance(block, Sandbox):
             sandbox_block(ctx, lesson, block)
+        elif isinstance(block, PyExercise):
+            py_exercise_block(ctx, lesson, block)
 
     if _lesson_entry(ctx, lesson.slug).get("completed"):
         st.success("You finished this lesson. Come back in a week and redo the exercises from a blank editor.",
@@ -196,18 +244,18 @@ def _bump(key: str) -> None:
     st.session_state[key] = st.session_state.get(key, 0) + 1
 
 
-def _toggle_solution(slug: str, exercise_id: str, key: str) -> None:
+def _toggle_solution(slug: str, exercise_id: str, key: str, kind: str = "sql") -> None:
     showing = not st.session_state.get(key, False)
     st.session_state[key] = showing
     if showing:
-        store.update(lambda s: store.record_solution_viewed(s, slug, exercise_id))
+        store.update(lambda s: store.record_solution_viewed(s, slug, exercise_id, kind))
 
 
-def _editor(key: str, initial: str) -> str:
+def _editor(key: str, initial: str, label: str = "SQL", height: int = 170) -> str:
     if key not in st.session_state:
         st.session_state[key] = initial
-    with st.container(key="sqled-" + re.sub(r"[^a-zA-Z0-9-]", "-", key)):
-        return st.text_area("SQL", key=key, height=170, label_visibility="collapsed")
+    with st.container(key="codeed-" + re.sub(r"[^a-zA-Z0-9-]", "-", key)):
+        return st.text_area(label, key=key, height=height, label_visibility="collapsed")
 
 
 def exercise_block(ctx: Ctx, lesson: Lesson, ex: Exercise) -> None:
@@ -291,3 +339,97 @@ def sandbox_block(ctx: Ctx, lesson: Lesson, box: Sandbox) -> None:
                 _table(result)
             else:
                 st.caption("Statement ran. It returned no rows. (Changes are thrown away after each run.)")
+
+
+PY_KINDS = {
+    "refactor": (":material/auto_fix_high:", "Refactor",
+                 "This code works (the tests already pass) but it smells. Clean it up: keep every test green "
+                 "and make every check below pass."),
+    "spec": (":material/code:", "Write to spec",
+             "Write the code from the description. The tests below must pass, and so must the checks."),
+}
+
+
+def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
+    key = f"py:{lesson.slug}:{ex.id}"
+    rec = _lesson_entry(ctx, lesson.slug).get("py", {}).get(ex.id, {})
+    icon, kind_label, kind_help = PY_KINDS[ex.kind]
+    editor_key = f"{key}:code"
+
+    def reset() -> None:
+        st.session_state[editor_key] = ex.starter
+        st.session_state.pop(f"{key}:out", None)
+
+    with st.container(border=True):
+        st.markdown(f"#### {icon} {ex.title}"
+                    + ("  :green-badge[:material/check: solved]" if rec.get("solved") else ""))
+        st.badge(kind_label, color="violet" if ex.kind == "refactor" else "blue")
+        st.markdown(_md(ex.prompt))
+        st.caption(kind_help)
+        if ex.checks:
+            st.markdown("**Checks**\n" + "\n".join(f"- {pybox.describe_rule(rule)}" for rule in ex.checks))
+        with st.expander("Tests your code must pass", icon=":material/fact_check:"):
+            st.code(ex.tests, language="python")
+
+        lines = max(ex.starter.count("\n"), ex.solution.count("\n")) + 3
+        code = _editor(editor_key, rec.get("last_code") or ex.starter, label="Python",
+                       height=min(max(lines * 22, 170), 520))
+        hints_key, solution_key = f"{key}:hints", f"{key}:solution"
+        hints_shown = st.session_state.get(hints_key, 0)
+        attempted = rec.get("attempts", 0) > 0
+        with st.container(horizontal=True):
+            run = st.button("Run tests", icon=":material/play_arrow:", type="primary", key=f"{key}:run")
+            if ex.hints:
+                st.button(f"Hint {min(hints_shown + 1, len(ex.hints))}/{len(ex.hints)}", key=f"{key}:hint",
+                          icon=":material/lightbulb:", disabled=hints_shown >= len(ex.hints),
+                          on_click=_bump, args=(hints_key,))
+            showing = st.session_state.get(solution_key, False)
+            st.button("Hide solution" if showing else "Show solution", key=f"{key}:sol", icon=":material/key:",
+                      disabled=not attempted, help=None if attempted else "Try at least once first.",
+                      on_click=_toggle_solution, args=(lesson.slug, ex.id, solution_key, "py"), type="tertiary")
+            st.button("Reset to starter", icon=":material/restart_alt:", key=f"{key}:reset",
+                      on_click=reset, type="tertiary")
+
+        for i, hint in enumerate(ex.hints[:hints_shown], start=1):
+            st.info(f"**Hint {i}:** {_md(hint)}", icon=":material/lightbulb:")
+
+        if run:
+            with st.spinner("Running the tests…"):
+                report = pybox.run_tests(code, ex.tests)
+            smells = pybox.check_smells(code, ex.checks)
+            solved = report.ok and not smells
+            state = store.update(lambda s: store.record_py(s, lesson.slug, ex.id, code, solved))
+            st.session_state[f"{key}:out"] = (report, smells)
+            if solved:
+                flash("Exercise solved!", "✅")
+            _after_record(lesson, state)
+            st.rerun()
+
+        out = st.session_state.get(f"{key}:out")
+        if out:
+            _py_result(*out)
+
+        if st.session_state.get(solution_key):
+            st.code(ex.solution, language="python")
+            st.caption("One clean answer, not the only one. Compare it with yours, then hide it and "
+                       "redo the exercise from the starter, from memory.")
+
+
+def _py_result(report: pybox.TestReport, smells: list[str]) -> None:
+    if report.error:
+        st.error(report.error, icon=":material/cancel:")
+    elif report.ok and not smells:
+        st.success(f"All {report.total} tests pass and the code is clean. Solved!", icon=":material/check_circle:")
+    elif report.ok:
+        st.warning(f"All {report.total} tests pass, but some checks fail. Keep refactoring.",
+                   icon=":material/cleaning_services:")
+    else:
+        st.error(f"{len(report.failed)} of {report.total} tests fail.", icon=":material/cancel:")
+    if not report.error:
+        st.markdown("\n".join([f"- :green[:material/check:] `{name}`" for name in report.passed]
+                              + [f"- :red[:material/close:] `{name}`: `{message.replace('`', '')}`" for name, message in report.failed]))
+    for smell in smells:
+        st.warning(smell, icon=":material/cleaning_services:")
+    if report.stdout:
+        with st.expander("Printed output", icon=":material/terminal:"):
+            st.code(report.stdout, language="text")
