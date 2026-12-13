@@ -27,6 +27,36 @@ EDITOR_CSS = """<style>
   font-size: 0.88rem; line-height: 1.5;
 }
 </style>"""
+
+# Tab / Shift+Tab indent and dedent by 4 spaces inside the code editors (not in other text areas).
+# Esc first, then Tab, moves focus out as usual. execCommand keeps undo working and fires the
+# input event Streamlit listens to.
+EDITOR_JS = """<script>
+if (!window.__codeTabInstalled) {
+  window.__codeTabInstalled = true;
+  let escaped = false;
+  document.addEventListener("keydown", (e) => {
+    const ta = e.target;
+    if (!(ta instanceof HTMLTextAreaElement) || !ta.closest('[class*="st-key-codeed-"]')) return;
+    if (e.key === "Escape") { escaped = true; return; }
+    if (e.key !== "Tab" || e.ctrlKey || e.metaKey || e.altKey) { escaped = false; return; }
+    if (escaped) { escaped = false; return; }
+    e.preventDefault();
+    const text = ta.value, start = ta.selectionStart, end = ta.selectionEnd;
+    const lineStart = text.lastIndexOf("\\n", start - 1) + 1;
+    if (!e.shiftKey && start === end) {
+      document.execCommand("insertText", false, "    ");
+      return;
+    }
+    const blockEnd = end > start && text[end - 1] === "\\n" ? end - 1 : end;
+    const lines = text.slice(lineStart, blockEnd).split("\\n");
+    const changed = lines.map((l) => e.shiftKey ? l.replace(/^ {1,4}/, "") : "    " + l).join("\\n");
+    ta.setSelectionRange(lineStart, blockEnd);
+    document.execCommand("insertText", false, changed);
+    ta.setSelectionRange(lineStart, lineStart + changed.length);
+  });
+}
+</script>"""
 DEFAULT_QUERY = "-- Write your query here\n"
 
 
@@ -94,6 +124,16 @@ SECTIONS = {
 }
 
 
+# Sections that follow a book: how many chapters it has (some files cover several chapters).
+CHAPTER_TOTALS = {"clean-code": 17}
+
+
+def _chapter_progress(all_lessons: list[Lesson], total: int) -> None:
+    interactive = len({l.chapter for l in all_lessons if l.chapter is not None and not l.draft})
+    st.progress(interactive / total, text=f"{interactive} / {total} chapters interactive "
+                                          f"(the rest are reading-only outlines for now)")
+
+
 def learn_page() -> None:
     lessons_page("main")
 
@@ -122,6 +162,8 @@ def lesson_list(ctx: Ctx, section: str, all_lessons: list[Lesson]) -> None:
     title, caption, readme = SECTIONS[section]
     st.title(title, anchor=False)
     st.caption(caption)
+    if section in CHAPTER_TOTALS:
+        _chapter_progress(all_lessons, CHAPTER_TOTALS[section])
     if not all_lessons:
         st.info("No lessons yet. Add a Markdown file to `cs-foundation/lessons/` (see the README there).",
                 icon=":material/school:")
@@ -141,7 +183,8 @@ def lesson_list(ctx: Ctx, section: str, all_lessons: list[Lesson]) -> None:
                 if completed:
                     st.badge(f"Completed {completed}", icon=":material/check:", color="green")
                 if lesson.draft:
-                    st.badge("Outline: exercises coming", icon=":material/edit_note:", color="orange")
+                    st.badge("Reading only", icon=":material/menu_book:", color="orange",
+                             help="An outline: the key ideas, no exercises yet.")
             if lesson.summary:
                 st.caption(lesson.summary)
             if graded:
@@ -159,6 +202,7 @@ def lesson_list(ctx: Ctx, section: str, all_lessons: list[Lesson]) -> None:
 
 def lesson_view(ctx: Ctx, lesson: Lesson) -> None:
     st.html(EDITOR_CSS)
+    st.html(EDITOR_JS, unsafe_allow_javascript=True)
     st.button("All lessons", icon=":material/arrow_back:", on_click=_close, args=(lesson.section,),
               type="tertiary", key="lesson-back")
     st.title(lesson.title, anchor=False)
@@ -437,6 +481,7 @@ def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
         with st.expander("Tests your code must pass", icon=":material/fact_check:"):
             st.code(ex.tests, language="python")
 
+        st.caption("Tab indents by 4 spaces, Shift+Tab dedents. Press Esc, then Tab, to leave the editor.")
         lines = max(ex.starter.count("\n"), ex.solution.count("\n")) + 3
         code = _editor(editor_key, rec.get("last_code") or ex.starter, label="Python",
                        height=min(max(lines * 22, 170), 520), focus=key)
@@ -461,7 +506,7 @@ def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
 
         if run:
             with st.spinner("Running the tests…"):
-                report = pybox.run_tests(code, ex.tests)
+                report = pybox.run_tests(code, ex.tests, timeout_message=ex.timeout_message)
             smells = pybox.check_smells(code, ex.checks)
             solved = report.ok and not smells
             state = store.update(lambda s: store.record_py(s, lesson.slug, ex.id, code, solved))

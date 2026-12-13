@@ -46,6 +46,7 @@ Which clause filters groups after GROUP BY?
 - The lines before the options are the question (Markdown is allowed).
 - `- [x]` marks a correct option. **More than one `[x]`** turns it into "select all that apply".
 - Lines starting with `> ` are the explanation, shown after checking.
+- For a multi-line code snippet in the question, fence it with `~~~python` … `~~~`, not backticks: a line of three backticks would end the quiz block.
 
 ### `sql-setup`: the lesson's database
 
@@ -119,6 +120,7 @@ def weekly_pay(hours_per_day):
 ````
 
 - `title:`, `hint:` (shown one at a time) and other lines before `--- starter` are like an `sql-exercise`.
+- `timeout_message:` (optional) replaces "Is there an infinite loop?" when the tests run out of time. Use it for exercises with a **performance test**, a big input only an efficient solution finishes in 3 s, to say what the slow solution is missing.
 - `kind: refactor` means the starter **works but smells**: the learner keeps the tests green and makes the checks pass. `kind: spec` (the default) means the learner writes the code from the description, and the starter is a stub.
 - `--- starter` is the code put in the editor. `--- tests` are plain functions named `test_*` that use `assert`. They can use every name the learner's code defines, and the learner sees them (they're the spec). For "should raise", use `try` / `except` / `raise AssertionError(...)`. pytest isn't available. `--- solution` is a model answer.
 - **Tests call names, so keep the public names stable** in a refactor (the tests must pass on the starter too). Pass arguments by position, so the learner can rename parameters.

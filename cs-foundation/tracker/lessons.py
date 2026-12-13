@@ -65,6 +65,7 @@ class PyExercise:
     starter: str
     tests: str
     solution: str
+    timeout_message: str = ""       # shown when the tests run out of time (a performance test)
 
 
 @dataclass
@@ -210,9 +211,9 @@ def parse_py_exercise(body: str, seen: dict[str, int], where: str) -> PyExercise
     if missing:
         raise LessonError(f"{where}: a py-exercise needs `--- starter`, `--- tests` and `--- solution` parts "
                           f"(missing: {', '.join(missing)})")
-    title, kind, hints, checks, prompt = "", "spec", [], [], []
+    title, kind, hints, checks, prompt, timeout_message = "", "spec", [], [], [], ""
     for line in head.splitlines():
-        key = re.match(r"^(title|kind|hint|check):\s*(.*)$", line)
+        key = re.match(r"^(title|kind|hint|check|timeout_message):\s*(.*)$", line)
         if not key:
             prompt.append(line)
             continue
@@ -225,6 +226,8 @@ def parse_py_exercise(body: str, seen: dict[str, int], where: str) -> PyExercise
             kind = value
         elif name == "hint":
             hints.append(value)
+        elif name == "timeout_message":
+            timeout_message = value
         else:
             try:
                 checks.append(pybox.parse_rule(value))
@@ -234,7 +237,7 @@ def parse_py_exercise(body: str, seen: dict[str, int], where: str) -> PyExercise
     title = title or prompt_md.split("\n")[0][:60]
     code = {name: text.strip("\n") + "\n" for name, text in parts.items()}
     return PyExercise(_unique("p-" + slugify(title), seen), title, kind, prompt_md, hints, checks,
-                      code["starter"], code["tests"], code["solution"])
+                      code["starter"], code["tests"], code["solution"], timeout_message)
 
 
 def load_lesson(path: Path) -> Lesson:

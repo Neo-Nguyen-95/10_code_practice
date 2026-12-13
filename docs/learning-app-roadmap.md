@@ -7,30 +7,36 @@ This is the plan for improving the learning app (`cs-foundation/tracker/`). Pick
 - Lesson format: [lessons README](../cs-foundation/lessons/README.md)
 - Clean Code roadmap: [clean-code README](../cs-foundation/lessons/clean-code/README.md)
 
-## Where things stand (2026-12-05)
+## Where things stand (2026-12-13, after round 2)
 
 | Area | Status |
 |---|---|
 | **CS Foundation** sidebar section | The dated learning path: Dashboard, This week, Plan, Learn, Review, Journal |
-| Learn lessons (one per path week) | **Phase 0 done** (weeks 1–2), plus the SQL lesson for Phase 2 week 2. Phases 1–8 are planned in [section 5](#5-learning-path-lessons-cs-foundation--learn) |
+| Learn lessons (one per path week) | **Phase 0 done** (weeks 1–2), **Phase 1 weeks 1–4 done** (round 2), plus the SQL lesson for Phase 2 week 2. The rest is planned in [section 5](#5-learning-path-lessons-cs-foundation--learn) |
 | **Deep Concepts** sidebar section | Clean Code page. Built for more intensive, self-paced skills |
-| Python exercise engine (`pybox.py`) | Runs code against `test_*` functions in a separate process with a 3 s limit. There are 13 smell checks, which analyse the code without running it |
-| Clean Code chapters | **3 of 17 interactive** (ch. 2, 3, 4). Ch. 1, 5–13 and 17 are outlines (reading only). Ch. 14–16 are summarised in ch. 17 |
+| Python exercise engine (`pybox.py`) | Runs code against `test_*` functions in a separate process with a 3 s limit. There are 13 smell checks, which analyse the code without running it. A `timeout_message:` key explains performance-test timeouts |
+| Clean Code chapters | **3 of 17 interactive** (ch. 2, 3, 4), shown at the top of the page. Ch. 1, 5–13 and 17 are outlines (reading only). Ch. 14–16 are summarised in ch. 17 |
 
 ## Done
 
 - [x] **AI tutor (floating chat).** A *Tutor* button on every page opens a chat answered by the local `claude` CLI, on the subscription and not the API. You can pick the model per question, it sees the open lesson and exercise, and chats are saved in `tutor_chats.json`. Code: `tracker/tutor.py`.
 - [x] **`challenge` block.** A checklist for work outside the app (terminal, Git, project tasks). The learner ticks each step, and the challenge counts toward lesson progress once every step is ticked. Format: [lessons README](../cs-foundation/lessons/README.md#challenge-work-outside-the-app-ticked-off-by-the-learner).
+- [x] **Quick fixes** (2026-12-13):
+  - The outline badge now reads **Reading only**.
+  - **Tab / Shift+Tab** indent and dedent by 4 spaces in the code editors (Esc, then Tab, leaves the editor). This is a small script in `learn.py` (`EDITOR_JS`), with no new package.
+  - The Clean Code page shows **"x / 17 chapters interactive"**.
+- [x] **Round 2: Phase 1 weeks 1–4** (2026-12-13), each with its CS50x problem set as a `challenge`, 3–4 `py-exercise`s, quizzes, the theory Output, the project-track week and the NeetCode thread:
+  - [p1-w1-data-representation.md](../cs-foundation/lessons/p1-w1-data-representation.md): base conversion, a 32-bit int simulator, a UTF-8 encoder, Caesar
+  - [p1-w2-memory.md](../cs-foundation/lessons/p1-w2-memory.md): a call-stack simulator, two aliasing bugs, deep copy, Recover's JPEG finder
+  - [p1-w3-big-o-search-sort.md](../cs-foundation/lessons/p1-w3-big-o-search-sort.md): binary search and merge sort with **performance tests** (only O(log n) / O(n log n) finish in 3 s), comparison counting
+  - [p1-w4-linear-structures.md](../cs-foundation/lessons/p1-w4-linear-structures.md): linked list, balanced brackets (stack), a queue from two stacks (performance test), a hash map with chaining and resizing
+- [x] **Engine: `timeout_message:`** for `py-exercise` (2026-12-13). It replaces "Is there an infinite loop?" when a correct but slow solution runs out of time.
+- [x] **Code in quiz questions** (2026-12-13): fence multi-line snippets with `~~~python`, because a line of backticks ends the quiz block. Documented in the lessons README.
 - [x] **Phase 0 lessons**: [p0-w1-shell-and-scripting.md](../cs-foundation/lessons/p0-w1-shell-and-scripting.md) and [p0-w2-git-and-debugging.md](../cs-foundation/lessons/p0-w2-git-and-debugging.md) (2026-12-05).
 
 ## 1. Quick fixes (small, do first)
 
-- [ ] **The "Outline: exercises coming" badge is confusing.** Rename it to "Reading only" or "Outline (no exercises yet)" in `lesson_list` in `tracker/learn.py`.
-- [ ] **The Tab key doesn't indent in the code editor.** It moves focus instead, so you have to type 4 spaces. Options:
-  - (a) Add the `streamlit-code-editor` package (syntax highlighting, Tab, line numbers). The run command becomes `uv run --with streamlit --with streamlit-code-editor …`.
-  - (b) Keep the text area and add a caption "Use 4 spaces to indent".
-  - Option (a) is recommended once you write a lot of code here.
-- [ ] Show a **"x / 17 chapters interactive"** progress line at the top of the Clean Code page.
+All done (2026-12-13), see *Done* above.
 
 ## 2. Clean Code: next chapters to make interactive
 
@@ -155,14 +161,19 @@ One interactive lesson per study week of the [learning path](../cs-foundation/le
 
 Mostly `py-exercise`, which suits this phase well. CS50x problem sets are in C: the learner does them on cs50.dev, and the lesson rebuilds the same idea in Python.
 
+**Checked 2026-12-13** for round 2:
+- **CS50x 2026**: Week 1 C, 2 Arrays, 3 Algorithms, 4 Memory, 5 Data Structures. Psets: 1 = Hello, Me, Mario less/more, Cash/Credit; 2 = Scrabble, Readability, Caesar/Substitution; 3 = Sort, Plurality, Runoff/Tideman; 4 = Volume, Filter less/more, Recover; 5 = Inheritance, Speller.
+- ***Grokking Algorithms*, 2nd ed. (2024)**: 1 Intro (binary search, Big O), 2 Selection sort, 3 Recursion, 4 Quicksort, 5 Hash tables, 6 BFS, **7 Trees, 8 Balanced trees (AVL, B-trees)**, 9 Dijkstra, 10 Greedy, 11 DP, 12 k-NN, 13 Where to go next. Every chapter has exercises (answers at the back), but the exact numbering wasn't checked, so lessons list them by topic.
+- **For round 3:** the plan's "Grokking ch. 6–9" for week 6 now covers BFS, trees, balanced trees and Dijkstra. Move ch. 7–8 to week 5 (trees), and give week 6 ch. 6 and 9 plus DFS and topological sort from another source. Ch. 10–11 for week 7 is unchanged.
+
 | Wk | Lesson file | Material's own exercises | In-app exercise ideas | Challenges |
 |---|---|---|---|---|
-| 1 | `p1-w1-data-representation.md` | CS50x Week 1–2 problem sets (C) | Binary/hex conversion by hand; UTF-8 encoder for one code point; `sys.getsizeof` quiz on why ints are objects | One CS50 pset; the notes Output |
-| 2 | `p1-w2-memory.md` | CS50x Week 4 pset | Simulate a stack of frames (call/return); reference vs copy quizzes (`list` aliasing, `copy.deepcopy`) | Stack vs heap diagram |
-| 3 | `p1-w3-big-o-search-sort.md` | Grokking ch. 1–4 end-of-chapter exercises *(verify)*; CS50x Week 3 pset | Binary search; merge sort; count comparisons to *show* O(n log n); "guess the Big-O" quizzes | Big-O table for list/dict/set |
-| 4 | `p1-w4-linear-structures.md` | CS50x Week 5 pset; Grokking ch. 5 | Linked list; a stack and a queue on top of it; **hash map with chaining** (resize when the load factor is too high) | Explain why `dict` lookup is O(1) on average |
-| 5 | `p1-w5-trees-tries-heaps.md` | NeetCode roadmap problems (Trees, Tries, Heap) | BST insert/search/in-order; trie autocomplete (reuse for project wk 6); binary heap push/pop | Hand-draw insert/delete |
-| 6 | `p1-w6-graphs.md` | Grokking ch. 6–9 exercises *(verify)* | BFS shortest path; DFS cycle detection; **topological sort of an Airflow-like DAG**; Dijkstra with `heapq` | Notes on where DAGs appear later |
+| 1 | `p1-w1-data-representation.md` **(done)** | CS50x Week 1–2 problem sets (C) | Binary/hex conversion by hand; UTF-8 encoder for one code point; `sys.getsizeof` quiz on why ints are objects | One CS50 pset; the notes Output |
+| 2 | `p1-w2-memory.md` **(done)** | CS50x Week 4 pset | Simulate a stack of frames (call/return); reference vs copy quizzes (`list` aliasing, `copy.deepcopy`) | Stack vs heap diagram |
+| 3 | `p1-w3-big-o-search-sort.md` **(done)** | Grokking ch. 1–4 exercises; CS50x Week 3 pset | Binary search; merge sort; count comparisons to *show* O(n log n); "guess the Big-O" quizzes | Big-O table for list/dict/set |
+| 4 | `p1-w4-linear-structures.md` **(done)** | CS50x Week 5 pset; Grokking ch. 5 | Linked list; a stack and a queue on top of it; **hash map with chaining** (resize when the load factor is too high) | Explain why `dict` lookup is O(1) on average |
+| 5 | `p1-w5-trees-tries-heaps.md` | NeetCode roadmap problems (Trees, Tries, Heap); Grokking 2nd ed. ch. 7–8 (trees, balanced trees) | BST insert/search/in-order; trie autocomplete (reuse for project wk 6); binary heap push/pop | Hand-draw insert/delete |
+| 6 | `p1-w6-graphs.md` | Grokking 2nd ed. ch. 6 and 9 exercises (BFS, Dijkstra) | BFS shortest path; DFS cycle detection; **topological sort of an Airflow-like DAG**; Dijkstra with `heapq` | Notes on where DAGs appear later |
 | 7 | `p1-w7-greedy-dp.md` | Grokking ch. 10–11; NeetCode 1-D DP | One problem three ways (brute → memo → table), with a big test only the fast versions pass in 3 s | Solve 1 DP problem 3 ways |
 | 8 | `p1-w8-processes.md` | **OSTEP homework** (simulators: `process-run.py`, `scheduler.py`) *(verify)* | FIFO/SJF/RR scheduler simulator (turnaround and response times); quizzes on `ps` output | `fork`/`exec` notes; run the OSTEP simulators |
 | 9 | `p1-w9-virtual-memory-io.md` | OSTEP homework for ch. 13–15, 39–40 *(verify)* | Address translation (base/bounds, then paging); a chunked file reader with a generator | Measure memory with `tracemalloc` |
@@ -295,7 +306,7 @@ Do these just before the phase that needs them, not now.
 
 - [ ] **`kind: tests` exercise** (Phase 3 wk 6, Clean Code ch. 9): the learner writes the tests, and they are graded against mutants.
 - [ ] **Allowed packages in `pybox`** (Phase 6–7): for example `packages: numpy` in an exercise, run with `uv run --with numpy` instead of the bare interpreter. Keep the 3 s limit, but allow for the slower import.
-- [ ] **Performance test helper** (Phase 1 wk 3, 7): a clearer message than "Stopped after 3 s" when a slow-but-correct solution times out, for example a `timeout_message:` key.
+- [x] **Performance test helper** (Phase 1 wk 3, 7): done 2026-12-13 as the `timeout_message:` key. Used in weeks 3 and 4.
 - [ ] **Optional Postgres engine for `sql-exercise`** (Phase 2 wk 4–5): run against the learner's Docker Postgres when it's up, and fall back to SQLite.
 - [ ] **Tests for the app**, including the "every lesson passes `check_lesson()`" check from section 3, before the lesson count grows past ~20.
 
@@ -304,7 +315,7 @@ Do these just before the phase that needs them, not now.
 | Round | Lessons | Write before |
 |---|---|---|
 | ✅ 1 | Phase 0 (wk 1–2) | done 2026-12-05 |
-| 2 | Phase 1 wk 1–4 | 2026-12-21 |
+| ✅ 2 | Phase 1 wk 1–4 | done 2026-12-13 |
 | 3 | Phase 1 wk 5–8 | 2027-01-18 |
 | 4 | Phase 1 wk 9–12 | 2027-02-15 |
 | 5 | Phase 2 (8) | 2027-03-22 |

@@ -12,6 +12,10 @@ uv run --with streamlit streamlit run cs-foundation/tracker/app.py
 
 It opens at <http://localhost:8501> and only accepts connections from this computer. Stop it with `Ctrl+C`.
 
+Add `--server.runOnSave true` to reload the page on its own whenever a lesson or app file changes.
+
+**Code editors:** Tab indents by 4 spaces and Shift+Tab dedents (also for several selected lines). To move focus out of an editor with the keyboard, press Esc, then Tab.
+
 ## Pages
 
 | Page | What it does |

@@ -104,8 +104,11 @@ class TestReport:
         return len(self.passed) + len(self.failed)
 
 
-def run_tests(code: str, tests: str, timeout: float = TIMEOUT_S) -> TestReport:
-    """Run every `test_*` function in `tests` against `code`."""
+def run_tests(code: str, tests: str, timeout: float = TIMEOUT_S, timeout_message: str = "") -> TestReport:
+    """Run every `test_*` function in `tests` against `code`.
+
+    `timeout_message` replaces the default "infinite loop?" guess when the time runs out, for
+    exercises whose tests are meant to stop a correct but slow solution."""
     with tempfile.TemporaryDirectory(prefix="pybox-") as tmp:
         folder = Path(tmp)
         (folder / "solution.py").write_text(code, encoding="utf-8")
@@ -116,7 +119,7 @@ def run_tests(code: str, tests: str, timeout: float = TIMEOUT_S) -> TestReport:
             proc = subprocess.run([sys.executable, "-I", "harness.py"], cwd=folder, env=env,
                                   capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
-            return TestReport(error=f"Stopped after {timeout:g} s. Is there an infinite loop?")
+            return TestReport(error=f"Stopped after {timeout:g} s. {timeout_message or 'Is there an infinite loop?'}")
     for line in reversed(proc.stdout.splitlines()):
         if line.startswith(MARKER):
             data = json.loads(line[len(MARKER):])
