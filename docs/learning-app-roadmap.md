@@ -19,6 +19,7 @@ This is the plan for improving the learning app (`cs-foundation/tracker/`). Pick
 
 ## Done
 
+- [x] **Data Job section → Roadmap page** (2026-12-13). A new sidebar group with a market-demand tab (senior data/AI postings at Techcombank, FPT and bank AI teams, ITviec salaries) and a staged, tickable career roadmap (Stage 0 → Senior DA/AE → DE → AI engineer). Content: [cs-foundation/data-job/roadmap.md](../cs-foundation/data-job/roadmap.md). Code: `tracker/jobs.py`; ticks in `progress.json` under `jobs`.
 - [x] **AI tutor (floating chat).** A *Tutor* button on every page opens a chat answered by the local `claude` CLI, on the subscription and not the API. You can pick the model per question, it sees the open lesson and exercise, and chats are saved in `tutor_chats.json`. Code: `tracker/tutor.py`.
 - [x] **`challenge` block.** A checklist for work outside the app (terminal, Git, project tasks). The learner ticks each step, and the challenge counts toward lesson progress once every step is ticked. Format: [lessons README](../cs-foundation/lessons/README.md#challenge-work-outside-the-app-ticked-off-by-the-learner).
 - [x] **Quick fixes** (2026-12-13):

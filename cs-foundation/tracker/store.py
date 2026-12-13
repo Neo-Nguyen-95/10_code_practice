@@ -13,6 +13,7 @@ Shape of progress.json (version 2):
     lessons   {lesson_slug: {"quiz": {quiz_id: {...}}, "sql": {exercise_id: {...}},
                              "py": {exercise_id: {...}}, "challenge": {challenge_id: {"steps": [...], "done": ...}},
                              "completed": "..."}}
+    jobs      {item_id: {"date": "2027-01-10", "title": "..."}}        # Data Job roadmap ticks (jobs.py)
     settings  {"weekly_target_hours": 9}
 """
 
@@ -36,6 +37,7 @@ DEFAULT_STATE = {
     "sessions": [],
     "reviews": {},
     "lessons": {},
+    "jobs": {},
     "settings": {"weekly_target_hours": 9},
 }
 JOURNAL_FIELDS = ("learned", "recall", "broke", "confused", "next_step")

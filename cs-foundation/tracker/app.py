@@ -2,7 +2,8 @@
 
 The plan comes from ../phases/*.md (plan.py); lessons from ../lessons/ (lessons.py,
 run by learn.py with sqlbox.py for SQL and pybox.py for Python). My progress is saved in
-progress.json next to this file (store.py). Other pages live in views.py and
+progress.json next to this file (store.py). The Data Job roadmap is read from ../data-job/roadmap.md (jobs.py).
+Other pages live in views.py and
 charts in charts.py.
 
 Run from the repository root:
@@ -16,6 +17,7 @@ from datetime import date
 
 import streamlit as st
 
+import jobs
 import learn
 import store
 import tutor
@@ -39,6 +41,7 @@ pages = {
     "learn": st.Page(learn.learn_page, title="Learn", icon=":material/school:", url_path="learn"),
     "clean": st.Page(learn.clean_code_page, title="Clean Code", icon=":material/auto_fix_high:",
                      url_path="clean-code"),
+    "roadmap": st.Page(jobs.roadmap_page, title="Roadmap", icon=":material/route:", url_path="roadmap"),
     "review": st.Page(views.review, title="Review", icon=":material/style:", url_path="review"),
     "journal": st.Page(views.journal, title="Journal", icon=":material/edit_note:", url_path="journal"),
 }
@@ -47,6 +50,7 @@ nav = st.navigation({
     "CS Foundation": [pages["dashboard"], pages["week"], pages["plan"],
                       pages["learn"], pages["review"], pages["journal"]],
     "Deep Concepts": [pages["clean"]],   # intensive, self-paced skills: add new pages here
+    "Data Job": [pages["roadmap"]],      # career: market demand and the job roadmap (../data-job/)
 })
 
 with st.sidebar:
