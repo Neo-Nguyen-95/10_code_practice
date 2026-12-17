@@ -1,5 +1,11 @@
 {
-  "done": {},
+  "done": {
+    "p0/theory/shell-shell-tools-scripting-editors": {
+      "date": "2026-12-17",
+      "title": "Shell, shell tools & scripting, editors"
+    }
+  },
+  "jobs": {},
   "lessons": {
     "p2-w2-sql-joins-groupby-windows": {
       "quiz": {},
