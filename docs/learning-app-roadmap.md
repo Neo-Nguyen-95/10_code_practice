@@ -13,12 +13,13 @@ This is the plan for improving the learning app (`cs-foundation/tracker/`). Pick
 |---|---|
 | **CS Foundation** sidebar section | The dated learning path: Dashboard, This week, Plan, Learn, Review, Journal |
 | Learn lessons (one per path week) | **Phase 0 done** (weeks 1–2), **Phase 1 weeks 1–4 done** (round 2), plus the SQL lesson for Phase 2 week 2. The rest is planned in [section 5](#5-learning-path-lessons-cs-foundation--learn) |
-| **Deep Concepts** sidebar section | Clean Code page. Built for more intensive, self-paced skills |
+| **Deep Concepts** sidebar section | Clean Code page and Acquire a Codebase page. Built for more intensive, self-paced skills |
 | Python exercise engine (`pybox.py`) | Runs code against `test_*` functions in a separate process with a 3 s limit. There are 13 smell checks, which analyse the code without running it. A `timeout_message:` key explains performance-test timeouts |
 | Clean Code chapters | **3 of 17 interactive** (ch. 2, 3, 4), shown at the top of the page. Ch. 1, 5–13 and 17 are outlines (reading only). Ch. 14–16 are summarised in ch. 17 |
 
 ## Done
 
+- [x] **Deep Concepts → Acquire a Codebase** (2026-12-26). Taking over someone else's program in seven steps, each demonstrated on a real project, plus a cheat sheet. Content: [lessons/acquire-codebase/](../cs-foundation/lessons/acquire-codebase/README.md). New in the engine: a `diagram` block (Graphviz) and sections shown as a row of steps (`STEP_SECTIONS`).
 - [x] **Data Job section → Roadmap page** (2026-12-13). A new sidebar group with a market-demand tab (senior data/AI postings at Techcombank, FPT and bank AI teams, ITviec salaries) and a staged, tickable career roadmap (Stage 0 → Senior DA/AE → DE → AI engineer). Content: [cs-foundation/data-job/roadmap.md](../cs-foundation/data-job/roadmap.md). Code: `tracker/jobs.py`; ticks in `progress.json` under `jobs`.
 - [x] **AI tutor (floating chat).** A *Tutor* button on every page opens a chat answered by the local `claude` CLI, on the subscription and not the API. You can pick the model per question, it sees the open lesson and exercise, and chats are saved in `tutor_chats.json`. Code: `tracker/tutor.py`.
 - [x] **`challenge` block.** A checklist for work outside the app (terminal, Git, project tasks). The learner ticks each step, and the challenge counts toward lesson progress once every step is ticked. Format: [lessons README](../cs-foundation/lessons/README.md#challenge-work-outside-the-app-ticked-off-by-the-learner).

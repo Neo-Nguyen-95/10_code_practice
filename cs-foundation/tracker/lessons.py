@@ -1,7 +1,7 @@
 """Read interactive lessons from ../lessons/*.md.
 
 A lesson is Markdown with front matter plus special fenced blocks
-(quiz, sql-setup, sql-exercise, sql-sandbox, py-exercise, challenge). See ../lessons/README.md
+(quiz, sql-setup, sql-exercise, sql-sandbox, py-exercise, challenge, diagram). See ../lessons/README.md
 for the format. Lessons in subfolders (like lessons/clean-code/) are read too; the
 front matter `section:` says which page shows them.
 """
@@ -16,8 +16,12 @@ import pybox
 import sqlbox
 
 LESSONS_DIR = Path(__file__).resolve().parent.parent / "lessons"
-SPECIAL = ("quiz", "sql-setup", "sql-exercise", "sql-sandbox", "py-exercise", "challenge")
+SPECIAL = ("quiz", "sql-setup", "sql-exercise", "sql-sandbox", "py-exercise", "challenge", "diagram")
 FENCE = re.compile(r"^```(" + "|".join(SPECIAL) + r")[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+
+
+# Sections shown as a row of steps on one page. `chapter:` is the position in the row.
+STEP_SECTIONS = {"acquire-codebase"}
 
 
 class LessonError(ValueError):
@@ -78,7 +82,14 @@ class Challenge:
     note: str                       # shown once every step is ticked
 
 
-Block = str | Quiz | Exercise | Sandbox | PyExercise | Challenge   # str = plain Markdown
+@dataclass
+class Diagram:
+    """A picture drawn from Graphviz DOT text. Not graded."""
+    title: str
+    dot: str
+
+
+Block = str | Quiz | Exercise | Sandbox | PyExercise | Challenge | Diagram   # str = plain Markdown
 
 
 @dataclass
@@ -93,6 +104,7 @@ class Lesson:
     section: str = "main"
     chapter: int | None = None
     draft: bool = False
+    step_name: str = ""             # short name in the step picker, e.g. "Map" (empty: not a numbered step)
     setup: str = ""
     blocks: list[Block] = field(default_factory=list)
 
@@ -104,7 +116,10 @@ class Lesson:
     def where(self) -> str:
         parts = []
         if self.chapter is not None:
-            parts.append(f"Chapter {self.chapter}")
+            if self.section not in STEP_SECTIONS:
+                parts.append(f"Chapter {self.chapter}")
+            elif self.step_name:
+                parts.append(f"Step {self.chapter}")
         if self.phase is not None:
             parts.append(f"Phase {self.phase}" + (f" · week {self.week}" if self.week else ""))
         if self.minutes:
@@ -201,6 +216,13 @@ def parse_sandbox(body: str, seen: dict[str, int]) -> Sandbox:
     return Sandbox(_unique("x-" + slugify(title), seen), title, "\n".join(lines).strip())
 
 
+def parse_diagram(body: str, where: str) -> Diagram:
+    first, _, dot = body.partition("\n")
+    if not first.startswith("title:") or not dot.strip():
+        raise LessonError(f"{where}: a diagram needs a `title:` line followed by Graphviz text")
+    return Diagram(first.partition(":")[2].strip(), dot.strip())
+
+
 PY_PART = re.compile(r"^--- (starter|tests|solution)[ \t]*$", re.M)
 
 
@@ -249,7 +271,8 @@ def load_lesson(path: Path) -> Lesson:
 
     lesson = Lesson(path.stem, path, meta["title"], as_int("phase"), as_int("week"), as_int("minutes"),
                     meta.get("summary", ""), section=meta.get("section", "main") or "main",
-                    chapter=as_int("chapter"), draft=meta.get("draft", "").lower() in ("true", "yes", "1"))
+                    chapter=as_int("chapter"), draft=meta.get("draft", "").lower() in ("true", "yes", "1"),
+                    step_name=meta.get("step_name", ""))
     seen: dict[str, int] = {}
     position = 0
     for n, match in enumerate(FENCE.finditer(body), start=1):
@@ -268,6 +291,8 @@ def load_lesson(path: Path) -> Lesson:
             lesson.blocks.append(parse_py_exercise(content, seen, where))
         elif kind == "challenge":
             lesson.blocks.append(parse_challenge(content, seen, where))
+        elif kind == "diagram":
+            lesson.blocks.append(parse_diagram(content, where))
         else:
             lesson.setup += content
         position = match.end()

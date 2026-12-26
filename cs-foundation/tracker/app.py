@@ -41,6 +41,8 @@ pages = {
     "learn": st.Page(learn.learn_page, title="Learn", icon=":material/school:", url_path="learn"),
     "clean": st.Page(learn.clean_code_page, title="Clean Code", icon=":material/auto_fix_high:",
                      url_path="clean-code"),
+    "acquire": st.Page(learn.acquire_codebase_page, title="Acquire a Codebase", icon=":material/move_to_inbox:",
+                       url_path="acquire-codebase"),
     "roadmap": st.Page(jobs.roadmap_page, title="Roadmap", icon=":material/route:", url_path="roadmap"),
     "review": st.Page(views.review, title="Review", icon=":material/style:", url_path="review"),
     "journal": st.Page(views.journal, title="Journal", icon=":material/edit_note:", url_path="journal"),
@@ -49,7 +51,7 @@ nav = st.navigation({
     # the dated learning path (phases/*.md): tracking, its lessons, review and journal
     "CS Foundation": [pages["dashboard"], pages["week"], pages["plan"],
                       pages["learn"], pages["review"], pages["journal"]],
-    "Deep Concepts": [pages["clean"]],   # intensive, self-paced skills: add new pages here
+    "Deep Concepts": [pages["clean"], pages["acquire"]],   # intensive, self-paced skills: add new pages here
     "Data Job": [pages["roadmap"]],      # career: market demand and the job roadmap (../data-job/)
 })
 

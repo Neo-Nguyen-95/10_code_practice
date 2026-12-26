@@ -1,7 +1,7 @@
-"""The Learn and Clean Code pages: interactive lessons from ../lessons/.
+"""The Learn, Clean Code and Acquire a Codebase pages: interactive lessons from ../lessons/.
 
-Both pages share the same code; a lesson's front matter `section:` decides
-which page lists it ("main" -> Learn, "clean-code" -> Clean Code).
+The pages share the same code; a lesson's front matter `section:` decides which page shows it
+("main" -> Learn, "clean-code" -> Clean Code, "acquire-codebase" -> Acquire a Codebase).
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import pybox
 import sqlbox
 import store
 import tutor
-from lessons import Challenge, Exercise, Lesson, PyExercise, Quiz, Sandbox
+from lessons import Challenge, Diagram, Exercise, Lesson, PyExercise, Quiz, Sandbox
 from views import Ctx, flash, get_ctx
 
 # Monospace font in the code editors (each editor sits in a container keyed "codeed-...").
@@ -121,6 +121,10 @@ SECTIONS = {
                    "Spot the smell, refactor messy code until the tests pass and the smells are gone, "
                    "and write clean functions from a spec.",
                    lessons_mod.LESSONS_DIR / "clean-code" / "README.md"),
+    "acquire-codebase": ("Acquire a Codebase",
+                         "How to take over a program someone else wrote, in seven steps. Each step is shown on a "
+                         "real project, with the commands, the output, the notes and the drawings.",
+                         lessons_mod.LESSONS_DIR / "acquire-codebase" / "README.md"),
 }
 
 
@@ -140,6 +144,52 @@ def learn_page() -> None:
 
 def clean_code_page() -> None:
     lessons_page("clean-code")
+
+
+def acquire_codebase_page() -> None:
+    steps_page("acquire-codebase")
+
+
+def steps_page(section: str) -> None:
+    """A section shown as one page: a row of steps on top, the chosen step below."""
+    ctx = get_ctx()
+    all_lessons, errors = lessons_mod.load_lessons(section=section)
+    title, caption, _ = SECTIONS[section]
+    st.title(title, anchor=False)
+    st.caption(caption)
+    for error in errors:
+        st.error(error, icon=":material/error:")
+    if not all_lessons:
+        st.info("No steps found for this section.", icon=":material/school:")
+        return
+    by_slug = {lesson.slug: lesson for lesson in all_lessons}
+    key, picker = _open_key(section), f"step:{section}"
+    slug = st.session_state.get(key) or st.query_params.get("lesson")
+    slug = slug if slug in by_slug else all_lessons[0].slug
+
+    def label(option: str) -> str:
+        lesson = by_slug[option]
+        name = f"{lesson.chapter} {lesson.step_name}" if lesson.step_name else lesson.title
+        completed = _lesson_entry(ctx, option).get("completed")
+        return f":material/check: {name}" if completed else name
+
+    st.session_state[picker] = slug
+    st.segmented_control("Step", list(by_slug), key=picker, format_func=label, label_visibility="collapsed",
+                         on_change=_pick_step, args=(section, picker))
+    st.session_state[key] = slug
+    st.query_params["lesson"] = slug   # so a browser refresh keeps the step open
+    lesson_view(ctx, by_slug[slug])
+
+    position = list(by_slug).index(slug)
+    if position + 1 < len(all_lessons):
+        following = all_lessons[position + 1]
+        st.button(f"Next: {following.title}", key=f"next-{slug}", icon=":material/arrow_forward:", type="primary",
+                  on_click=_open, args=(section, following.slug))
+
+
+def _pick_step(section: str, picker: str) -> None:
+    if st.session_state[picker]:   # clicking the selected step again clears the picker: keep the step open
+        _open(section, st.session_state[picker])
 
 
 def lessons_page(section: str) -> None:
@@ -203,9 +253,12 @@ def lesson_list(ctx: Ctx, section: str, all_lessons: list[Lesson]) -> None:
 def lesson_view(ctx: Ctx, lesson: Lesson) -> None:
     st.html(EDITOR_CSS)
     st.html(EDITOR_JS, unsafe_allow_javascript=True)
-    st.button("All lessons", icon=":material/arrow_back:", on_click=_close, args=(lesson.section,),
-              type="tertiary", key="lesson-back")
-    st.title(lesson.title, anchor=False)
+    if lesson.section in lessons_mod.STEP_SECTIONS:
+        st.header(lesson.title, anchor=False)   # the page already has a title and a step picker
+    else:
+        st.button("All lessons", icon=":material/arrow_back:", on_click=_close, args=(lesson.section,),
+                  type="tertiary", key="lesson-back")
+        st.title(lesson.title, anchor=False)
     tutor.set_context(lesson.title, _lesson_context(lesson))
     if lesson.where:
         st.caption(lesson.where)
@@ -243,6 +296,8 @@ def lesson_view(ctx: Ctx, lesson: Lesson) -> None:
             py_exercise_block(ctx, lesson, block)
         elif isinstance(block, Challenge):
             challenge_block(ctx, lesson, block)
+        elif isinstance(block, Diagram):
+            diagram_block(block)
 
     if _lesson_entry(ctx, lesson.slug).get("completed"):
         st.success("You finished this lesson. Come back in a week and redo the exercises from a blank editor.",
@@ -286,6 +341,21 @@ def quiz_block(ctx: Ctx, lesson: Lesson, quiz: Quiz) -> None:
                 st.info(_md(quiz.explanation), icon=":material/lightbulb:")
             elif result is False and st.toggle("Show the explanation", key=f"{key}:explain"):
                 st.info(_md(quiz.explanation), icon=":material/lightbulb:")
+
+
+# Diagram colours: light boxes with dark text, and mid-grey lines that show on light and dark pages.
+DIAGRAM_STYLE = """
+  bgcolor="transparent"; fontname="Helvetica"; fontsize=12; fontcolor="#7a8394"; color="#8a93a3";
+  node [shape=box, style="rounded,filled", fillcolor="#dbe9fb", color="#5b7fae", fontcolor="#1f2430",
+        fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#8a93a3", fontcolor="#7a8394", fontname="Helvetica", fontsize=11];
+"""
+
+
+def diagram_block(diagram: Diagram) -> None:
+    with st.container(border=True):
+        st.markdown(f":material/draw: **{diagram.title}**")
+        st.graphviz_chart(diagram.dot.replace("{", "{" + DIAGRAM_STYLE, 1), width="content")
 
 
 def challenge_block(ctx: Ctx, lesson: Lesson, ch: Challenge) -> None:

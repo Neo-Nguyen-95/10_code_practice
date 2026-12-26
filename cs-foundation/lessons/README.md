@@ -1,9 +1,10 @@
 # Lessons
 
-Interactive lessons for the **Learn** and **Clean Code** pages of the [tracker](../tracker/README.md). Each lesson is one Markdown file. The app turns special code blocks into quizzes, SQL exercises and Python exercises.
+Interactive lessons for the **Learn**, **Clean Code** and **Acquire a Codebase** pages of the [tracker](../tracker/README.md). Each lesson is one Markdown file. The app turns special code blocks into quizzes, SQL exercises and Python exercises.
 
 - **Learn** lessons live in this folder: `p<phase>-w<week>-<topic>.md`, for example `p2-w2-sql-joins-groupby-windows.md`.
 - **Clean Code** lessons live in [clean-code/](clean-code/README.md): `cc-<chapter>-<topic>.md`, for example `cc-03-functions.md`.
+- **Acquire a Codebase** steps live in [acquire-codebase/](acquire-codebase/README.md): `ac-<step>-<topic>.md`, for example `ac-03-map-it.md`.
 
 Files in subfolders are read too. Files whose name starts with `_`, and every `README.md`, are ignored. The file name (without `.md`) is the lesson's id, so keep it unique across folders.
 
@@ -23,8 +24,9 @@ Optional keys:
 
 | Key | Meaning |
 |---|---|
-| `section: clean-code` | Show the lesson on the **Clean Code** page instead of **Learn** (default: `main`) |
+| `section: clean-code` | Show the lesson on the **Clean Code** page instead of **Learn** (default: `main`). `acquire-codebase` shows it as a step on the **Acquire a Codebase** page |
 | `chapter: 3` | The book chapter. The card shows "Chapter 3", and lessons are sorted by it |
+| `step_name: Map` | Only for sections shown as steps (`STEP_SECTIONS` in `lessons.py`): the short name in the step picker, shown after the `chapter` number. Leave it out for pages that aren't a numbered step |
 | `draft: true` | An outline: readable, marked "Outline", no graded items yet |
 
 Everything else is normal Markdown: headings, lists, tables, `code`. Normal code blocks (` ```sql `, ` ```python `) are shown as code.
@@ -159,6 +161,24 @@ Optional intro in Markdown: what to do and where (terminal, Git, the quizlab rep
 - `title:` is required, and so is at least one `- [ ]` step. Lines before the first step are the intro, and lines starting with `> ` are the note.
 - Nothing is checked automatically: the learner ticks each step. The challenge counts as done (and toward the lesson's progress) when **every** step is ticked. Unticking a step undoes it.
 - Use it for the material's own exercises, terminal or Git practice, the week's project-track tasks and the theory **Output**.
+
+### `diagram`: a picture drawn from text
+
+````markdown
+```diagram
+title: How a file becomes a table
+digraph {
+  rankdir=LR;
+  csv [label="jan.csv"];
+  db [label="SQLite file", shape=cylinder];
+  csv -> db [label="load"];
+}
+```
+````
+
+- The first line is `title:`. The rest is [Graphviz DOT](https://graphviz.org/doc/info/lang.html), drawn in the browser, so nothing needs installing.
+- Boxes, lines and fonts get a default style that is readable in light and dark mode (`DIAGRAM_STYLE` in `learn.py`). If you set `fillcolor` yourself, keep it light: the text inside boxes is dark.
+- It isn't graded.
 
 ## Anatomy of a path lesson
 

@@ -7,6 +7,17 @@
   },
   "jobs": {},
   "lessons": {
+    "ac-00-overview": {
+      "completed": "2026-12-26",
+      "quiz": {
+        "q-you-inherit-a-40-000-line-application-on-monday-what-is-the-": {
+          "attempts": 1,
+          "correct": true,
+          "date": "2026-12-26"
+        }
+      },
+      "sql": {}
+    },
     "p2-w2-sql-joins-groupby-windows": {
       "quiz": {},
       "sandbox": {
