@@ -17,10 +17,12 @@ This is the plan for improving the learning app (`cs-foundation/tracker/`). Pick
 | **Deep Concepts** sidebar section | Clean Code, FastAPI Microservices and Acquire a Codebase pages. Built for more intensive, self-paced skills |
 | Python exercise engine (`pybox.py`) | Runs code against `test_*` functions in a separate process with a 3 s limit. There are 13 smell checks, which analyse the code without running it. A `timeout_message:` key explains performance-test timeouts. A `packages:` key allows third-party packages, with a 10 s limit |
 | Clean Code chapters | **3 of 17 interactive** (ch. 2, 3, 4), shown at the top of the page. Ch. 1, 5–13 and 17 are outlines (reading only). Ch. 14–16 are summarised in ch. 17 |
-| FastAPI Microservices chapters | **3 of 11 interactive** (ch. 1–3). Ch. 4–11 are outlines (reading only). Next steps are in [section 2b](#2b-fastapi-microservices-next-chapters-to-make-interactive) |
+| FastAPI Microservices chapters | **6 of 11 interactive** (ch. 1–6). Ch. 7–11 are outlines (reading only). Next steps are in [section 2b](#2b-fastapi-microservices-next-chapters-to-make-interactive) |
 
 ## Done
 
+- [x] **Deep Concepts → FastAPI Microservices, round 2** (2026-12-27). Ch. 4–6 are interactive (10 quizzes, 12 exercises, 3 challenges): settings, calling other services, a gateway and logging; SQLAlchemy 2.1 with transactions, races and N+1; MongoDB with `mongomock` standing in for the server. The challenges use PostgreSQL and MongoDB in Docker.
+- [x] **One start command** (2026-12-27). The packages are listed in `cs-foundation/tracker/requirements.txt`, so a new `packages:` name needs one line there and no new command.
 - [x] **Deep Concepts → FastAPI Microservices, round 1** (2026-12-27). *Building Python Microservices with FastAPI*, updated from 2022 to today's FastAPI. Ch. 1–3 are interactive (10 quizzes, 12 exercises, 3 challenges that build one bank API), ch. 4–11 are outlines. Content: [lessons/fastapi-microservices/](../cs-foundation/lessons/fastapi-microservices/README.md).
 - [x] **Engine: `packages:`** for `py-exercise` (2026-12-27). Exercises can use third-party packages that are installed in the app's own Python. A missing package shows the start command to use, instead of failed tests.
 - [x] **Deep Concepts → Acquire a Codebase** (2026-12-26). Taking over someone else's program in seven steps, each demonstrated on a real project, plus a cheat sheet. Content: [lessons/acquire-codebase/](../cs-foundation/lessons/acquire-codebase/README.md). New in the engine: a `diagram` block (Graphviz) and sections shown as a row of steps (`STEP_SECTIONS`).
@@ -110,17 +112,15 @@ Each chapter below lists ideas for quizzes and exercises, and any **new check** 
 
 ## 2b. FastAPI Microservices: next chapters to make interactive
 
-Same four steps as in section 2, with `packages: fastapi httpx2` in each exercise, and the roadmap table in the [fastapi-microservices README](../cs-foundation/lessons/fastapi-microservices/README.md). Check the *Book vs today* claims again before you write: the libraries change quickly.
+Same four steps as in section 2, with `packages: fastapi httpx2` in each exercise (new packages also go in `cs-foundation/tracker/requirements.txt`), and the roadmap table in the [fastapi-microservices README](../cs-foundation/lessons/fastapi-microservices/README.md). Check the *Book vs today* claims again before you write: the libraries change quickly.
 
 | Chapter | Exercise ideas | Engine need |
 |---|---|---|
-| 5 Relational databases (do first: it replaces the dict in the bank API) | A repository on SQLite with one session per request; a transfer that rolls back when the second step fails; count the queries of an N+1 loop, then fix it | `packages: sqlalchemy`, and `--with sqlalchemy` in the start command |
-| 7 Security | Hash and check passwords; issue and check an expiring token; scopes with `Security`; "is it *your* account?" (403) | `pyjwt` and `pwdlib[argon2]`, or the standard library (`hashlib.scrypt`, `hmac`) |
-| 4 Building the microservice | Settings from environment variables; a client for another service with a timeout and a fallback (fake it with `httpx2.MockTransport`) | `pydantic-settings` |
+| 7 Security (do first: the lessons already point to it for PIN hashes and logins) | Hash and check passwords; issue and check an expiring token; scopes with `Security`; "is it *your* account?" (403) | `pyjwt` and `pwdlib[argon2]`, or the standard library (`hashlib.scrypt`, `hmac`) |
 | 8 Events and messages | `gather` vs one after another (performance test); an idempotent event consumer; an SSE stream; a `202 Accepted` job with a status endpoint | none |
 | 9 Other features | CORS headers; streaming a CSV; documented errors in OpenAPI; **the learner writes the tests** | `kind: tests` for the last one |
 | 10 Numerical and graph problems | A CSV report from memory; upload and check a CSV; summary statistics with a response model | none (standard library `csv`, `statistics`) |
-| 6 Non-relational databases, 11 Other features | Quizzes, plus challenges with Docker | none |
+| 11 Other features | Quizzes, plus challenges with Docker | none |
 
 ## 3. App features to consider
 
@@ -132,7 +132,7 @@ Same four steps as in section 2, with `packages: fastapi httpx2` in each exercis
   - `pybox` (timeouts, smell rules)
   - `lessons` (parsing)
   - an author check that every lesson's `check_lesson()` returns no problems
-  - Run them with `uv run --with pytest --with streamlit --with fastapi --with httpx2 pytest cs-foundation/tracker`.
+  - Run them with `uv run --with pytest --with-requirements cs-foundation/tracker/requirements.txt pytest cs-foundation/tracker`.
 
 ## 4. New Deep Concepts sections (ideas)
 
@@ -172,7 +172,7 @@ One interactive lesson per study week of the [learning path](../cs-foundation/le
 
 | Engine | Good for | Limits (see "Engine work" below) |
 |---|---|---|
-| `py-exercise` | Rebuilding an idea in stdlib Python: algorithms, data structures, parsers, protocols, simulations | Stdlib by default. Other packages need a `packages:` line **and** a `--with` in the start command (so far: FastAPI). One process, 3 s (10 s with packages), empty folder |
+| `py-exercise` | Rebuilding an idea in stdlib Python: algorithms, data structures, parsers, protocols, simulations | Stdlib by default. Other packages need a `packages:` line **and** a line in `cs-foundation/tracker/requirements.txt` (so far: FastAPI, `pydantic-settings`, SQLAlchemy, PyMongo, `mongomock`). One process, 3 s (10 s with packages), empty folder |
 | `sql-exercise` | Queries over a small dataset | **SQLite**, not Postgres: no `EXPLAIN ANALYZE`, MVCC, roles or Postgres-only functions |
 | `challenge` | Anything outside the app: terminal, Docker, AWS, Airflow, dbt, the `quizlab` repo | Self-reported, not checked |
 | `quiz` | Concepts, trade-offs, reading output (plans, logs, `curl -v`) | none |
@@ -218,7 +218,7 @@ Mostly `py-exercise`, which suits this phase well. CS50x problem sets are in C: 
 
 ### Phase 3: Backend (W26–W35, 10 lessons)
 
-FastAPI runs inside `pybox` (add `packages: fastapi httpx2`). SQLAlchemy would too, once it's in the start command. Mix both: rebuild an idea in stdlib Python when that explains it better, and use the real library when the skill is using it. The **FastAPI Microservices** page already covers much of weeks 1, 2 and 4, so link to its lessons instead of repeating them.
+FastAPI and SQLAlchemy run inside `pybox` (add `packages: fastapi httpx2 sqlalchemy`). Mix both: rebuild an idea in stdlib Python when that explains it better, and use the real library when the skill is using it. The **FastAPI Microservices** page already covers much of weeks 1 to 4, so link to its lessons instead of repeating them.
 
 | Wk | Lesson file | Material's own exercises | In-app exercise ideas | Challenges |
 |---|---|---|---|---|
@@ -325,7 +325,7 @@ Mostly challenges and quizzes. Week 4 can be a big `sql-exercise` and `py-exerci
 Do these just before the phase that needs them, not now.
 
 - [ ] **`kind: tests` exercise** (Phase 3 wk 6, Clean Code ch. 9): the learner writes the tests, and they are graded against mutants.
-- [x] **Allowed packages in `pybox`**: done 2026-12-27 as the `packages:` key, for the FastAPI lessons. For Phase 6–7, write `packages: numpy` and add `--with numpy` to the start command.
+- [x] **Allowed packages in `pybox`**: done 2026-12-27 as the `packages:` key, for the FastAPI lessons. For Phase 6–7, write `packages: numpy` and add `numpy` to `cs-foundation/tracker/requirements.txt`.
 - [x] **Performance test helper** (Phase 1 wk 3, 7): done 2026-12-13 as the `timeout_message:` key. Used in weeks 3 and 4.
 - [ ] **Optional Postgres engine for `sql-exercise`** (Phase 2 wk 4–5): run against the learner's Docker Postgres when it's up, and fall back to SQLite.
 - [ ] **Tests for the app**, including the "every lesson passes `check_lesson()`" check from section 3, before the lesson count grows past ~20.
@@ -350,7 +350,7 @@ Do these just before the phase that needs them, not now.
 
 Use prompts like:
 - "Make Clean Code chapter 7 interactive, following `docs/learning-app-roadmap.md`."
-- "Make FastAPI chapter 5 interactive (section 2b of the roadmap)."
+- "Make FastAPI chapters 7 and 8 interactive (section 2b of the roadmap)."
 - "Do the quick fixes in section 1 of the roadmap."
 - "Write round 2 of the learning-path lessons (section 5 of the roadmap)."
 

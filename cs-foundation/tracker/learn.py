@@ -541,9 +541,8 @@ PY_KINDS = {
 }
 
 
-def _start_command(packages: list[str]) -> str:
-    extra = "".join(f" --with {name}" for name in packages)
-    return f"uv run --with streamlit{extra} streamlit run cs-foundation/tracker/app.py"
+START_COMMAND = ("uv run --with-requirements cs-foundation/tracker/requirements.txt "
+                 "streamlit run cs-foundation/tracker/app.py")
 
 
 def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
@@ -571,7 +570,7 @@ def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
         missing = pybox.missing_packages(ex.packages)
         if missing:
             st.warning(f"This exercise needs {' and '.join(f'`{name}`' for name in missing)}. Stop the app and start "
-                       f"it again with:\n```bash\n{_start_command(ex.packages)}\n```", icon=":material/package_2:")
+                       f"it again with:\n```bash\n{START_COMMAND}\n```", icon=":material/package_2:")
 
         lines = max(ex.starter.count("\n"), ex.solution.count("\n")) + 3
         code = _editor(editor_key, rec.get("last_code") or ex.starter, label="Python",

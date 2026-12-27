@@ -7,10 +7,10 @@ A small local website for following [the learning path](../learning-path.md) and
 From the repository root:
 
 ```bash
-uv run --with streamlit --with fastapi --with httpx2 streamlit run cs-foundation/tracker/app.py
+uv run --with-requirements cs-foundation/tracker/requirements.txt streamlit run cs-foundation/tracker/app.py
 ```
 
-`fastapi` and `httpx2` are only needed for the exercises on the **FastAPI Microservices** page. Everything else works with `--with streamlit` alone.
+The packages are listed in [requirements.txt](requirements.txt). Only `streamlit` is needed for the app itself. The others are for the exercises on the **FastAPI Microservices** page.
 
 It opens at <http://localhost:8501> and only accepts connections from this computer. Stop it with `Ctrl+C`.
 

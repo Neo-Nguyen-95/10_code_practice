@@ -1,0 +1,12 @@
+# Everything the tracker can use. Start it from the repository root with:
+#   uv run --with-requirements cs-foundation/tracker/requirements.txt streamlit run cs-foundation/tracker/app.py
+
+streamlit            # the app itself, the only one it can't run without
+
+# For the exercises on the FastAPI Microservices page (their `packages:` lines)
+fastapi
+httpx2               # the HTTP client that FastAPI's TestClient uses
+pydantic-settings    # chapter 4
+sqlalchemy           # chapter 5
+pymongo              # chapter 6
+mongomock            # chapter 6: an in-memory stand-in for a MongoDB server

@@ -96,7 +96,7 @@ flowchart LR
 
 - [learning-path.md](learning-path.md): this overview
 - [capstone.md](capstone.md): QuizLab architecture and which phase builds each part
-- [tracker/](tracker/README.md): **local website** to tick off tasks and log each week. Run it with `uv run --with streamlit --with fastapi --with httpx2 streamlit run cs-foundation/tracker/app.py`
+- [tracker/](tracker/README.md): **local website** to tick off tasks and log each week. Run it with `uv run --with-requirements cs-foundation/tracker/requirements.txt streamlit run cs-foundation/tracker/app.py`
 - [progress.md](progress.md): Markdown version of the weekly tracker (optional if you use the website)
 - [phases/](phases/): one detailed file per phase with week-by-week theory and project tables
 - [lessons/](lessons/README.md): interactive lessons for the tracker's **Learn** page (one per week of the path, with quick checks, exercises and challenges; written a few weeks ahead, starting with Phase 0) and **Clean Code** page ([lessons/clean-code/](lessons/clean-code/README.md): the ideas of *Clean Code*, chapter by chapter, with Python exercises). Clean Code is self-paced and runs alongside any phase. The **FastAPI Microservices** page ([lessons/fastapi-microservices/](lessons/fastapi-microservices/README.md)) is self-paced too, and prepares for Phase 3 (Backend)

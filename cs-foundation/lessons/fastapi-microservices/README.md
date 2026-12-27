@@ -8,13 +8,15 @@ The book builds a different demo app in each chapter. These lessons build **one*
 
 ## Start the app with FastAPI
 
-The exercises run real FastAPI, so the tracker needs two more packages. From the repository root:
+The exercises run real FastAPI, SQLAlchemy and PyMongo, so the tracker needs a few more packages. They're listed in [requirements.txt](../../tracker/requirements.txt). From the repository root:
 
 ```bash
-uv run --with streamlit --with fastapi --with httpx2 streamlit run cs-foundation/tracker/app.py
+uv run --with-requirements cs-foundation/tracker/requirements.txt streamlit run cs-foundation/tracker/app.py
 ```
 
-With the shorter command (`--with streamlit` only) everything else still works. The FastAPI exercises then tell you what to add.
+The first start downloads the packages, and later starts reuse them. If one is missing, its exercises show this command again, and everything else keeps working.
+
+**No servers needed:** the database exercises use SQLite in a temporary file (chapter 5) and `mongomock`, a MongoDB stand-in in memory (chapter 6). The challenges use the real PostgreSQL and MongoDB, in Docker.
 
 ## Four kinds of practice
 
@@ -42,9 +44,9 @@ Your code runs in a separate Python process on your computer, with a 10-second l
 | 1. Setting Up FastAPI for Starters | `fa-01-requests-and-responses.md` | **Interactive**: 4 quizzes, 4 exercises, 1 challenge |
 | 2. Exploring the Core Features | `fa-02-core-features.md` | **Interactive**: 3 quizzes, 4 exercises, 1 challenge |
 | 3. Investigating Dependency Injection | `fa-03-dependency-injection.md` | **Interactive**: 3 quizzes, 4 exercises, 1 challenge |
-| 4. Building the Microservice Application | `fa-04-building-the-microservice.md` | Outline |
-| 5. Connecting to a Relational Database | `fa-05-relational-databases.md` | Outline |
-| 6. Using a Non-Relational Database | `fa-06-non-relational-databases.md` | Outline |
+| 4. Building the Microservice Application | `fa-04-building-the-microservice.md` | **Interactive**: 4 quizzes, 4 exercises, 1 challenge |
+| 5. Connecting to a Relational Database | `fa-05-relational-databases.md` | **Interactive**: 3 quizzes, 4 exercises, 1 challenge |
+| 6. Using a Non-Relational Database | `fa-06-non-relational-databases.md` | **Interactive**: 3 quizzes, 4 exercises, 1 challenge |
 | 7. Securing the REST APIs | `fa-07-security.md` | Outline |
 | 8. Coroutines, Events, and Message-Driven Transactions | `fa-08-async-events-and-messaging.md` | Outline |
 | 9. Utilizing Other Advanced Features | `fa-09-other-advanced-features.md` | Outline |

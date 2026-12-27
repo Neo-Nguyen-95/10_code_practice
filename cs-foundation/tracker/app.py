@@ -8,9 +8,10 @@ charts in charts.py.
 
 Run from the repository root:
 
-    uv run --with streamlit --with fastapi --with httpx2 streamlit run cs-foundation/tracker/app.py
+    uv run --with-requirements cs-foundation/tracker/requirements.txt streamlit run cs-foundation/tracker/app.py
 
-fastapi and httpx2 are only for the exercises of the FastAPI Microservices page.
+Only streamlit is needed for the app itself. The other packages in requirements.txt are for the exercises
+of the FastAPI Microservices page.
 """
 
 from __future__ import annotations
