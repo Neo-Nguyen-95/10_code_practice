@@ -10,7 +10,7 @@ From the repository root:
 
 ```bash
 cd /Users/neonguyen/Desktop/github_repo/publications/10_code_practice
-uv run --with streamlit streamlit run cs-foundation/tracker/app.py
+uv run --with streamlit --with fastapi --with httpx2 streamlit run cs-foundation/tracker/app.py
 ```
 
 Then open <http://localhost:8501>. Stop it with `Ctrl+C`.

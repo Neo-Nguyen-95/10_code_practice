@@ -45,7 +45,8 @@ MODELS = {"Opus": "opus", "Sonnet": "sonnet", "Haiku": "haiku"}   # CLI aliases:
 TIMEOUT_S = 300
 
 TUTOR_PROMPT = """You are my programming tutor inside my learning tracker app.
-I'm working through a CS foundation path: SQL, Python, and Clean Code (Robert C. Martin) with Python examples.
+I'm working through a CS foundation path: SQL, Python, Clean Code (Robert C. Martin) with
+Python examples, and FastAPI microservices (current FastAPI and Pydantic v2).
 - Explain with small, concrete examples. Keep answers short; I can ask for more.
 - When I'm working on an exercise, give hints and point at the problem first. Only give the full
   solution if I ask for it explicitly.

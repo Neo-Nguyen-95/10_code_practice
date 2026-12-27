@@ -7,8 +7,10 @@ A small local website for following [the learning path](../learning-path.md) and
 From the repository root:
 
 ```bash
-uv run --with streamlit streamlit run cs-foundation/tracker/app.py
+uv run --with streamlit --with fastapi --with httpx2 streamlit run cs-foundation/tracker/app.py
 ```
+
+`fastapi` and `httpx2` are only needed for the exercises on the **FastAPI Microservices** page. Everything else works with `--with streamlit` alone.
 
 It opens at <http://localhost:8501> and only accepts connections from this computer. Stop it with `Ctrl+C`.
 
@@ -25,6 +27,7 @@ Add `--server.runOnSave true` to reload the page on its own whenever a lesson or
 | **Plan** | Timeline of all phases, **search across every task**, filter All/Open/Done, switch phases, and the *Done when* checklist |
 | **Learn** | Interactive lessons from [../lessons/](../lessons/): explanations, quick-check quizzes, **SQL and Python exercises checked automatically** (Run, hints one at a time, solution after your first try), a free SQL sandbox, and **challenges** for work outside the app (terminal, Git, project tasks) that you tick off step by step. One lesson per week of the path, starting with Phase 0. A lesson linked to the current week gets an *Open lesson* button on **This week** |
 | **Clean Code** (sidebar group *Deep Concepts*) | *Clean Code* by Robert C. Martin, chapter by chapter, with **Python** examples ([../lessons/clean-code/](../lessons/clean-code/README.md)). Spot-the-smell quizzes, **refactor** exercises (tests must stay green while automatic smell checks go from red to green), and **write-to-spec** exercises. Self-paced, not tied to a week |
+| **FastAPI Microservices** (sidebar group *Deep Concepts*) | *Building Python Microservices with FastAPI*, chapter by chapter ([../lessons/fastapi-microservices/](../lessons/fastapi-microservices/README.md)), updated to today's FastAPI. Quick checks, exercises that **test a real FastAPI app** with `TestClient`, and challenges that build one bank API. Self-paced |
 | **Acquire a Codebase** (sidebar group *Deep Concepts*) | How to take over a program someone else wrote, in seven steps ([../lessons/acquire-codebase/](../lessons/acquire-codebase/README.md)). A step picker at the top; each step is shown on a real project with commands, output, notes and diagrams, then a general version for any codebase. The last page is a cheat sheet with a blank `HANDOVER.md` |
 | **Roadmap** (sidebar group *Data Job*) | Career roadmap for a senior data job in Vietnam, read from [../data-job/roadmap.md](../data-job/roadmap.md). Tab *Market demand*: skills senior postings ask for (Techcombank, FPT, bank AI roles), ranked and mapped to the phases, plus ITviec salaries. Tab *Roadmap*: Stage 0 → Senior DA/Analytics Engineer → Data Engineer → AI Engineer, each with skills, a banking-data project, free certificates and an *apply when* checkpoint. Tick items as you finish them (saved under `jobs` in `progress.json`). The Tutor sees the roadmap and your ticks |
 | **Review** | Flashcards built from the recall questions in your journal. Answer first, check your notes, then mark *Got it* or *Again* |
@@ -46,10 +49,10 @@ Small rewards: a toast after each tick, and balloons when you finish a week.
 | `app.py` | Entry point: navigation, sidebar |
 | `views.py` | Dashboard, This week, Plan, Review, Journal, and shared widgets |
 | `jobs.py` | The Data Job › Roadmap page: reads `../data-job/roadmap.md` (`# ` = tab, `## ` = stage, `- [ ] text {#id}` = checkbox) |
-| `learn.py` | The Learn, Clean Code and Acquire a Codebase pages: lesson list, step picker, quizzes, SQL and Python exercises, sandbox, challenges, diagrams |
+| `learn.py` | The Learn, Clean Code, FastAPI Microservices and Acquire a Codebase pages: lesson list, step picker, quizzes, SQL and Python exercises, sandbox, challenges, diagrams |
 | `lessons.py` | Reads lessons from [../lessons/](../lessons/) (format: [lessons README](../lessons/README.md)) |
 | `sqlbox.py` | Runs lesson SQL in a fresh in-memory SQLite database and checks results |
-| `pybox.py` | Runs lesson Python and its tests in a separate process (3 s limit), and checks code smells with `ast` |
+| `pybox.py` | Runs lesson Python and its tests in a separate process (3 s limit, or 10 s for exercises that need packages), and checks code smells with `ast` |
 | `charts.py` | Altair charts (hours, plan map, timeline) |
 | `plan.py` | Reads the plan from [../phases/](../phases/) (read-only) |
 | `store.py` | Loads and saves `progress.json` |

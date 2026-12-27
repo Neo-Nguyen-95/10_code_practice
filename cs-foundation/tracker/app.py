@@ -8,7 +8,9 @@ charts in charts.py.
 
 Run from the repository root:
 
-    uv run --with streamlit streamlit run cs-foundation/tracker/app.py
+    uv run --with streamlit --with fastapi --with httpx2 streamlit run cs-foundation/tracker/app.py
+
+fastapi and httpx2 are only for the exercises of the FastAPI Microservices page.
 """
 
 from __future__ import annotations
@@ -41,6 +43,8 @@ pages = {
     "learn": st.Page(learn.learn_page, title="Learn", icon=":material/school:", url_path="learn"),
     "clean": st.Page(learn.clean_code_page, title="Clean Code", icon=":material/auto_fix_high:",
                      url_path="clean-code"),
+    "fastapi": st.Page(learn.fastapi_page, title="FastAPI Microservices", icon=":material/api:",
+                       url_path="fastapi-microservices"),
     "acquire": st.Page(learn.acquire_codebase_page, title="Acquire a Codebase", icon=":material/move_to_inbox:",
                        url_path="acquire-codebase"),
     "roadmap": st.Page(jobs.roadmap_page, title="Roadmap", icon=":material/route:", url_path="roadmap"),
@@ -51,7 +55,7 @@ nav = st.navigation({
     # the dated learning path (phases/*.md): tracking, its lessons, review and journal
     "CS Foundation": [pages["dashboard"], pages["week"], pages["plan"],
                       pages["learn"], pages["review"], pages["journal"]],
-    "Deep Concepts": [pages["clean"], pages["acquire"]],   # intensive, self-paced skills: add new pages here
+    "Deep Concepts": [pages["clean"], pages["fastapi"], pages["acquire"]],   # intensive, self-paced skills: add new pages here
     "Data Job": [pages["roadmap"]],      # career: market demand and the job roadmap (../data-job/)
 })
 

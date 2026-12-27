@@ -70,6 +70,11 @@ class PyExercise:
     tests: str
     solution: str
     timeout_message: str = ""       # shown when the tests run out of time (a performance test)
+    packages: list[str] = field(default_factory=list)   # third-party import names, e.g. ["fastapi", "httpx2"]
+
+    @property
+    def timeout(self) -> float:
+        return pybox.PACKAGE_TIMEOUT_S if self.packages else pybox.TIMEOUT_S
 
 
 @dataclass
@@ -233,9 +238,9 @@ def parse_py_exercise(body: str, seen: dict[str, int], where: str) -> PyExercise
     if missing:
         raise LessonError(f"{where}: a py-exercise needs `--- starter`, `--- tests` and `--- solution` parts "
                           f"(missing: {', '.join(missing)})")
-    title, kind, hints, checks, prompt, timeout_message = "", "spec", [], [], [], ""
+    title, kind, hints, checks, prompt, timeout_message, packages = "", "spec", [], [], [], "", []
     for line in head.splitlines():
-        key = re.match(r"^(title|kind|hint|check|timeout_message):\s*(.*)$", line)
+        key = re.match(r"^(title|kind|hint|check|timeout_message|packages):\s*(.*)$", line)
         if not key:
             prompt.append(line)
             continue
@@ -250,6 +255,8 @@ def parse_py_exercise(body: str, seen: dict[str, int], where: str) -> PyExercise
             hints.append(value)
         elif name == "timeout_message":
             timeout_message = value
+        elif name == "packages":
+            packages = value.split()
         else:
             try:
                 checks.append(pybox.parse_rule(value))
@@ -259,7 +266,7 @@ def parse_py_exercise(body: str, seen: dict[str, int], where: str) -> PyExercise
     title = title or prompt_md.split("\n")[0][:60]
     code = {name: text.strip("\n") + "\n" for name, text in parts.items()}
     return PyExercise(_unique("p-" + slugify(title), seen), title, kind, prompt_md, hints, checks,
-                      code["starter"], code["tests"], code["solution"], timeout_message)
+                      code["starter"], code["tests"], code["solution"], timeout_message, packages)
 
 
 def load_lesson(path: Path) -> Lesson:
@@ -304,16 +311,19 @@ def load_lesson(path: Path) -> Lesson:
 
 def check_py_exercise(ex: PyExercise) -> list[str]:
     """A solution must pass its tests and checks. A refactor starter must pass the
-    tests too (same behaviour) but break at least one check (something to fix)."""
+    tests too (same behaviour) but break at least one check (something to fix).
+    Skipped when a package the exercise needs is missing: the page says how to add it."""
+    if pybox.missing_packages(ex.packages):
+        return []
     problems = []
-    report = pybox.run_tests(ex.solution, ex.tests)
+    report = pybox.run_tests(ex.solution, ex.tests, ex.timeout)
     if not report.ok:
         problems.append(f"Solution of “{ex.title}” fails its tests: {report.error or report.failed or 'no tests ran'}")
     smells = pybox.check_smells(ex.solution, ex.checks)
     if smells:
         problems.append(f"Solution of “{ex.title}” breaks its own checks: {'; '.join(smells)}")
     if ex.kind == "refactor":
-        report = pybox.run_tests(ex.starter, ex.tests)
+        report = pybox.run_tests(ex.starter, ex.tests, ex.timeout)
         if not report.ok:
             problems.append(f"Starter of refactor “{ex.title}” should pass the tests: "
                             f"{report.error or report.failed or 'no tests ran'}")

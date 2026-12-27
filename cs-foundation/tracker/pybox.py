@@ -12,6 +12,7 @@ arguments, short names, deep nesting, comments, magic numbers, and so on.
 from __future__ import annotations
 
 import ast
+import importlib.util
 import io
 import json
 import os
@@ -24,12 +25,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 TIMEOUT_S = 3
+PACKAGE_TIMEOUT_S = 10   # exercises with `packages:`: a first import (no .pyc files yet) can take seconds
 MAX_OUTPUT = 10_000
 MARKER = "__PYBOX_RESULT__"
 
 # Runs inside the child process. Tests see everything defined in solution.py.
 HARNESS = r'''
-import io, json, sys, traceback
+import io, json, sys, traceback, types
 
 MAX_OUTPUT = %(max_output)d
 
@@ -60,7 +62,9 @@ sys.stdout = out
 try:
     try:
         source = open("solution.py", encoding="utf-8").read()
-        namespace = {"__name__": "solution"}
+        # A real module, so libraries that look names up in sys.modules (Pydantic, dataclasses) find them.
+        module = sys.modules["solution"] = types.ModuleType("solution")
+        namespace = vars(module)
         exec(compile(source, "solution.py", "exec"), namespace)
     except SyntaxError as exc:
         result["error"] = f"SyntaxError on line {exc.lineno}: {exc.msg}"
@@ -102,6 +106,11 @@ class TestReport:
     @property
     def total(self) -> int:
         return len(self.passed) + len(self.failed)
+
+
+def missing_packages(names: list[str]) -> list[str]:
+    """The packages the app's Python can't import. The child process uses the same Python."""
+    return [name for name in names if importlib.util.find_spec(name) is None]
 
 
 def run_tests(code: str, tests: str, timeout: float = TIMEOUT_S, timeout_message: str = "") -> TestReport:

@@ -1,9 +1,10 @@
 # Lessons
 
-Interactive lessons for the **Learn**, **Clean Code** and **Acquire a Codebase** pages of the [tracker](../tracker/README.md). Each lesson is one Markdown file. The app turns special code blocks into quizzes, SQL exercises and Python exercises.
+Interactive lessons for the **Learn**, **Clean Code**, **FastAPI Microservices** and **Acquire a Codebase** pages of the [tracker](../tracker/README.md). Each lesson is one Markdown file. The app turns special code blocks into quizzes, SQL exercises and Python exercises.
 
 - **Learn** lessons live in this folder: `p<phase>-w<week>-<topic>.md`, for example `p2-w2-sql-joins-groupby-windows.md`.
 - **Clean Code** lessons live in [clean-code/](clean-code/README.md): `cc-<chapter>-<topic>.md`, for example `cc-03-functions.md`.
+- **FastAPI Microservices** lessons live in [fastapi-microservices/](fastapi-microservices/README.md): `fa-<chapter>-<topic>.md`, for example `fa-03-dependency-injection.md`.
 - **Acquire a Codebase** steps live in [acquire-codebase/](acquire-codebase/README.md): `ac-<step>-<topic>.md`, for example `ac-03-map-it.md`.
 
 Files in subfolders are read too. Files whose name starts with `_`, and every `README.md`, are ignored. The file name (without `.md`) is the lesson's id, so keep it unique across folders.
@@ -24,7 +25,7 @@ Optional keys:
 
 | Key | Meaning |
 |---|---|
-| `section: clean-code` | Show the lesson on the **Clean Code** page instead of **Learn** (default: `main`). `acquire-codebase` shows it as a step on the **Acquire a Codebase** page |
+| `section: clean-code` | Show the lesson on the **Clean Code** page instead of **Learn** (default: `main`). `fastapi-microservices` shows it on the **FastAPI Microservices** page, and `acquire-codebase` shows it as a step on the **Acquire a Codebase** page |
 | `chapter: 3` | The book chapter. The card shows "Chapter 3", and lessons are sorted by it |
 | `step_name: Map` | Only for sections shown as steps (`STEP_SECTIONS` in `lessons.py`): the short name in the step picker, shown after the `chapter` number. Leave it out for pages that aren't a numbered step |
 | `draft: true` | An outline: readable, marked "Outline", no graded items yet |
@@ -123,6 +124,7 @@ def weekly_pay(hours_per_day):
 
 - `title:`, `hint:` (shown one at a time) and other lines before `--- starter` are like an `sql-exercise`.
 - `timeout_message:` (optional) replaces "Is there an infinite loop?" when the tests run out of time. Use it for exercises with a **performance test**, a big input only an efficient solution finishes in 3 s, to say what the slow solution is missing.
+- `packages:` (optional) lists the third-party packages the exercise imports, for example `packages: fastapi httpx2`. They must be installed in the app's own Python, so add them to the start command (`--with fastapi --with httpx2`). If one is missing, the exercise shows the command to use, its **Run tests** button is off, and the app skips its author check. These exercises get 10 seconds instead of 3, because big packages take time to import.
 - `kind: refactor` means the starter **works but smells**: the learner keeps the tests green and makes the checks pass. `kind: spec` (the default) means the learner writes the code from the description, and the starter is a stub.
 - `--- starter` is the code put in the editor. `--- tests` are plain functions named `test_*` that use `assert`. They can use every name the learner's code defines, and the learner sees them (they're the spec). For "should raise", use `try` / `except` / `raise AssertionError(...)`. pytest isn't available. `--- solution` is a model answer.
 - **Tests call names, so keep the public names stable** in a refactor (the tests must pass on the starter too). Pass arguments by position, so the learner can rename parameters.
@@ -144,7 +146,7 @@ def weekly_pay(hours_per_day):
 | `min_functions N` | the code defines fewer than N functions |
 
 - When a lesson opens, the app checks that every **solution** passes its tests and checks. For `kind: refactor`, it also checks that the **starter** passes the tests (the same behaviour) but fails at least one check (there's something to fix). Problems are shown in red at the top of the lesson.
-- The code runs with the app's Python in a separate process: isolated mode, an empty temporary folder, a 3-second limit. Use only the standard library.
+- The code runs with the app's Python in a separate process: isolated mode, an empty temporary folder, a 3-second limit. Use only the standard library, unless the exercise has a `packages:` line.
 
 ### `challenge`: work outside the app, ticked off by the learner
 

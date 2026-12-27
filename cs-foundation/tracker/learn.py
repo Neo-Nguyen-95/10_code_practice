@@ -1,7 +1,9 @@
-"""The Learn, Clean Code and Acquire a Codebase pages: interactive lessons from ../lessons/.
+"""The Learn, Clean Code, FastAPI Microservices and Acquire a Codebase pages: interactive lessons
+from ../lessons/.
 
 The pages share the same code; a lesson's front matter `section:` decides which page shows it
-("main" -> Learn, "clean-code" -> Clean Code, "acquire-codebase" -> Acquire a Codebase).
+("main" -> Learn, "clean-code" -> Clean Code, "fastapi-microservices" -> FastAPI Microservices,
+"acquire-codebase" -> Acquire a Codebase).
 """
 
 from __future__ import annotations
@@ -121,6 +123,11 @@ SECTIONS = {
                    "Spot the smell, refactor messy code until the tests pass and the smells are gone, "
                    "and write clean functions from a spec.",
                    lessons_mod.LESSONS_DIR / "clean-code" / "README.md"),
+    "fastapi-microservices": ("FastAPI Microservices",
+                              "The ideas of *Building Python Microservices with FastAPI* (Sherwin John C. Tragura), "
+                              "one chapter at a time, with today's FastAPI. Write real endpoints for a small bank "
+                              "API; the tests call them the way a client would.",
+                              lessons_mod.LESSONS_DIR / "fastapi-microservices" / "README.md"),
     "acquire-codebase": ("Acquire a Codebase",
                          "How to take over a program someone else wrote, in seven steps. Each step is shown on a "
                          "real project, with the commands, the output, the notes and the drawings.",
@@ -129,7 +136,7 @@ SECTIONS = {
 
 
 # Sections that follow a book: how many chapters it has (some files cover several chapters).
-CHAPTER_TOTALS = {"clean-code": 17}
+CHAPTER_TOTALS = {"clean-code": 17, "fastapi-microservices": 11}
 
 
 def _chapter_progress(all_lessons: list[Lesson], total: int) -> None:
@@ -144,6 +151,10 @@ def learn_page() -> None:
 
 def clean_code_page() -> None:
     lessons_page("clean-code")
+
+
+def fastapi_page() -> None:
+    lessons_page("fastapi-microservices")
 
 
 def acquire_codebase_page() -> None:
@@ -530,6 +541,11 @@ PY_KINDS = {
 }
 
 
+def _start_command(packages: list[str]) -> str:
+    extra = "".join(f" --with {name}" for name in packages)
+    return f"uv run --with streamlit{extra} streamlit run cs-foundation/tracker/app.py"
+
+
 def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
     key = f"py:{lesson.slug}:{ex.id}"
     rec = _lesson_entry(ctx, lesson.slug).get("py", {}).get(ex.id, {})
@@ -552,6 +568,11 @@ def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
             st.code(ex.tests, language="python")
 
         st.caption("Tab indents by 4 spaces, Shift+Tab dedents. Press Esc, then Tab, to leave the editor.")
+        missing = pybox.missing_packages(ex.packages)
+        if missing:
+            st.warning(f"This exercise needs {' and '.join(f'`{name}`' for name in missing)}. Stop the app and start "
+                       f"it again with:\n```bash\n{_start_command(ex.packages)}\n```", icon=":material/package_2:")
+
         lines = max(ex.starter.count("\n"), ex.solution.count("\n")) + 3
         code = _editor(editor_key, rec.get("last_code") or ex.starter, label="Python",
                        height=min(max(lines * 22, 170), 520), focus=key)
@@ -559,7 +580,8 @@ def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
         hints_shown = st.session_state.get(hints_key, 0)
         attempted = rec.get("attempts", 0) > 0
         with st.container(horizontal=True):
-            run = st.button("Run tests", icon=":material/play_arrow:", type="primary", key=f"{key}:run")
+            run = st.button("Run tests", icon=":material/play_arrow:", type="primary", key=f"{key}:run",
+                            disabled=bool(missing))
             if ex.hints:
                 st.button(f"Hint {min(hints_shown + 1, len(ex.hints))}/{len(ex.hints)}", key=f"{key}:hint",
                           icon=":material/lightbulb:", disabled=hints_shown >= len(ex.hints),
@@ -576,7 +598,7 @@ def py_exercise_block(ctx: Ctx, lesson: Lesson, ex: PyExercise) -> None:
 
         if run:
             with st.spinner("Running the tests…"):
-                report = pybox.run_tests(code, ex.tests, timeout_message=ex.timeout_message)
+                report = pybox.run_tests(code, ex.tests, ex.timeout, ex.timeout_message)
             smells = pybox.check_smells(code, ex.checks)
             solved = report.ok and not smells
             state = store.update(lambda s: store.record_py(s, lesson.slug, ex.id, code, solved))
