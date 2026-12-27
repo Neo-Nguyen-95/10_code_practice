@@ -17,10 +17,11 @@ This is the plan for improving the learning app (`cs-foundation/tracker/`). Pick
 | **Deep Concepts** sidebar section | Clean Code, FastAPI Microservices and Acquire a Codebase pages. Built for more intensive, self-paced skills |
 | Python exercise engine (`pybox.py`) | Runs code against `test_*` functions in a separate process with a 3 s limit. There are 13 smell checks, which analyse the code without running it. A `timeout_message:` key explains performance-test timeouts. A `packages:` key allows third-party packages, with a 10 s limit |
 | Clean Code chapters | **3 of 17 interactive** (ch. 2, 3, 4), shown at the top of the page. Ch. 1, 5–13 and 17 are outlines (reading only). Ch. 14–16 are summarised in ch. 17 |
-| FastAPI Microservices chapters | **6 of 11 interactive** (ch. 1–6). Ch. 7–11 are outlines (reading only). Next steps are in [section 2b](#2b-fastapi-microservices-next-chapters-to-make-interactive) |
+| FastAPI Microservices chapters | **9 of 11 interactive** (ch. 1–9). Ch. 10–11 are outlines (reading only). Next steps are in [section 2b](#2b-fastapi-microservices-next-chapters-to-make-interactive) |
 
 ## Done
 
+- [x] **Deep Concepts → FastAPI Microservices, round 3** (2026-12-27). Ch. 7–9 are interactive (14 quizzes, 12 exercises, 3 challenges): password hashes, JWTs, scopes and object ownership; `gather`, jobs with a worker, idempotent events and SSE; CORS, streamed CSV, OpenAPI and an exercise where **the learner writes the tests** (checked against broken versions, with no new engine feature). The chapter 8 challenge uses Kafka in Docker.
 - [x] **Deep Concepts → FastAPI Microservices, round 2** (2026-12-27). Ch. 4–6 are interactive (10 quizzes, 12 exercises, 3 challenges): settings, calling other services, a gateway and logging; SQLAlchemy 2.1 with transactions, races and N+1; MongoDB with `mongomock` standing in for the server. The challenges use PostgreSQL and MongoDB in Docker.
 - [x] **One start command** (2026-12-27). The packages are listed in `cs-foundation/tracker/requirements.txt`, so a new `packages:` name needs one line there and no new command.
 - [x] **Deep Concepts → FastAPI Microservices, round 1** (2026-12-27). *Building Python Microservices with FastAPI*, updated from 2022 to today's FastAPI. Ch. 1–3 are interactive (10 quizzes, 12 exercises, 3 challenges that build one bank API), ch. 4–11 are outlines. Content: [lessons/fastapi-microservices/](../cs-foundation/lessons/fastapi-microservices/README.md).
@@ -103,7 +104,7 @@ Each chapter below lists ideas for quizzes and exercises, and any **new check** 
 
 | Chapter | Exercise idea | Engine need |
 |---|---|---|
-| 9 Unit Tests | **You write the tests**: the learner writes `test_*` functions for a given function. Check them against **mutants** (deliberately broken versions). Good tests must fail on every mutant | New exercise kind `kind: tests` (tests ↔ code roles swapped) |
+| 9 Unit Tests | **You write the tests**: the learner writes `test_*` functions for a given function. Check them against **mutants** (deliberately broken versions). Good tests must fail on every mutant | None: copy the pattern of *You write the tests* in [fa-09](../cs-foundation/lessons/fastapi-microservices/fa-09-other-advanced-features.md) |
 | 1 Clean Code, 5 Formatting | Quizzes only. Ch. 5 could have one "format this" exercise | A `max_line_length N` check |
 | 8 Boundaries | Wrap a fake library behind your own small class, plus a "learning test" | none |
 | 11 Systems, 12 Emergence | Quizzes, plus one dependency-injection exercise (move construction to `main()`) | none |
@@ -116,10 +117,7 @@ Same four steps as in section 2, with `packages: fastapi httpx2` in each exercis
 
 | Chapter | Exercise ideas | Engine need |
 |---|---|---|
-| 7 Security (do first: the lessons already point to it for PIN hashes and logins) | Hash and check passwords; issue and check an expiring token; scopes with `Security`; "is it *your* account?" (403) | `pyjwt` and `pwdlib[argon2]`, or the standard library (`hashlib.scrypt`, `hmac`) |
-| 8 Events and messages | `gather` vs one after another (performance test); an idempotent event consumer; an SSE stream; a `202 Accepted` job with a status endpoint | none |
-| 9 Other features | CORS headers; streaming a CSV; documented errors in OpenAPI; **the learner writes the tests** | `kind: tests` for the last one |
-| 10 Numerical and graph problems | A CSV report from memory; upload and check a CSV; summary statistics with a response model | none (standard library `csv`, `statistics`) |
+| 10 Numerical and graph problems | Upload and check a CSV; summary statistics with a response model; heavy computation in another process (`def` vs `ProcessPoolExecutor`) | none (standard library `csv`, `statistics`) |
 | 11 Other features | Quizzes, plus challenges with Docker | none |
 
 ## 3. App features to consider
@@ -350,7 +348,7 @@ Do these just before the phase that needs them, not now.
 
 Use prompts like:
 - "Make Clean Code chapter 7 interactive, following `docs/learning-app-roadmap.md`."
-- "Make FastAPI chapters 7 and 8 interactive (section 2b of the roadmap)."
+- "Make FastAPI chapters 10 and 11 interactive (section 2b of the roadmap)."
 - "Do the quick fixes in section 1 of the roadmap."
 - "Write round 2 of the learning-path lessons (section 5 of the roadmap)."
 

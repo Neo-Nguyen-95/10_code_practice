@@ -16,7 +16,7 @@ uv run --with-requirements cs-foundation/tracker/requirements.txt streamlit run 
 
 The first start downloads the packages, and later starts reuse them. If one is missing, its exercises show this command again, and everything else keeps working.
 
-**No servers needed:** the database exercises use SQLite in a temporary file (chapter 5) and `mongomock`, a MongoDB stand-in in memory (chapter 6). The challenges use the real PostgreSQL and MongoDB, in Docker.
+**No servers needed:** the database exercises use SQLite in a temporary file (chapter 5) and `mongomock`, a MongoDB stand-in in memory (chapter 6). The queue in chapter 8 is a plain Python one. The challenges use the real PostgreSQL, MongoDB and Kafka, in Docker.
 
 ## Four kinds of practice
 
@@ -47,9 +47,9 @@ Your code runs in a separate Python process on your computer, with a 10-second l
 | 4. Building the Microservice Application | `fa-04-building-the-microservice.md` | **Interactive**: 4 quizzes, 4 exercises, 1 challenge |
 | 5. Connecting to a Relational Database | `fa-05-relational-databases.md` | **Interactive**: 3 quizzes, 4 exercises, 1 challenge |
 | 6. Using a Non-Relational Database | `fa-06-non-relational-databases.md` | **Interactive**: 3 quizzes, 4 exercises, 1 challenge |
-| 7. Securing the REST APIs | `fa-07-security.md` | Outline |
-| 8. Coroutines, Events, and Message-Driven Transactions | `fa-08-async-events-and-messaging.md` | Outline |
-| 9. Utilizing Other Advanced Features | `fa-09-other-advanced-features.md` | Outline |
+| 7. Securing the REST APIs | `fa-07-security.md` | **Interactive**: 5 quizzes, 4 exercises, 1 challenge |
+| 8. Coroutines, Events, and Message-Driven Transactions | `fa-08-async-events-and-messaging.md` | **Interactive**: 5 quizzes, 4 exercises, 1 challenge |
+| 9. Utilizing Other Advanced Features | `fa-09-other-advanced-features.md` | **Interactive**: 4 quizzes, 4 exercises, 1 challenge |
 | 10. Numerical, Symbolic, and Graphical Problems | `fa-10-numerical-and-graph-problems.md` | Outline |
 | 11. Adding Other Microservice Features | `fa-11-other-microservice-features.md` | Outline |
 

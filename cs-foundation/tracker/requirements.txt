@@ -10,3 +10,5 @@ pydantic-settings    # chapter 4
 sqlalchemy           # chapter 5
 pymongo              # chapter 6
 mongomock            # chapter 6: an in-memory stand-in for a MongoDB server
+pyjwt                # chapter 7: signed tokens
+pwdlib[argon2]       # chapter 7: password hashes
