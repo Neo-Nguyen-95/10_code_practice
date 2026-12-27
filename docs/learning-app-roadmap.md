@@ -145,7 +145,7 @@ Each one reuses the same lesson engine. To add one:
 | Design patterns in Python | Strategy, Factory, Adapter, Observer… | ✅ Spec exercises + quizzes |
 | Pythonic Python | Iterators, generators, context managers, decorators, dataclasses | ✅ Spec exercises |
 | Data structures and algorithms | Complexity, hashing, trees, graphs | ✅ Spec exercises (add a performance check later) |
-| Testing with pytest | Fixtures, parametrize, mocking | Needs `kind: tests` (see ch. 9) |
+| Testing with pytest | Fixtures, parametrize, mocking | Works today: use the pattern of *You write the tests* (see ch. 9) |
 | SQL performance | Indexes, query plans | Uses the existing SQL engine |
 
 ## 5. Learning-path lessons (CS Foundation → Learn)
@@ -225,7 +225,7 @@ FastAPI and SQLAlchemy run inside `pybox` (add `packages: fastapi httpx2 sqlalch
 | 3 | `p3-w3-orm-n-plus-one.md` | none | Count queries: a fake DB that records calls, showing N+1 and then a batched load | Fix one N+1 with `selectinload` |
 | 4 | `p3-w4-layers-uow.md` | **Cosmic Python** exercises (code-along repo with exercise branches) *(verify)* | Repository + fake repository; service-layer tests with the fake | Layers diagram |
 | 5 | `p3-w5-auth.md` | none | Salted password hashing with `hashlib.scrypt`; **an HMAC-signed token** (a mini JWT) with expiry; RBAC check | JWT vs session cookie |
-| 6 | `p3-w6-testing-strategy.md` | Postman docs have none | Write tests against a mutant (needs `kind: tests`, see Clean Code ch. 9) | Postman collection + CLI run |
+| 6 | `p3-w6-testing-strategy.md` | Postman docs have none | Write tests against a mutant (use the pattern of *You write the tests* in fa-09, see Clean Code ch. 9) | Postman collection + CLI run |
 | 7 | `p3-w7-caching.md` | none | LRU cache with TTL; a cache-aside function with invalidation | Measure p50/p95 latency before and after |
 | 8 | `p3-w8-events-outbox.md` | Cosmic Python ch. 8–9, 11 exercises *(verify)* | Idempotent consumer (dedupe by `event_id`); outbox relay simulation | Explain the outbox pattern |
 | 9 | `p3-w9-api-security.md` | none | Token-bucket rate limiter; input validation; OWASP API quizzes | Run the OWASP checklist |
@@ -322,7 +322,7 @@ Mostly challenges and quizzes. Week 4 can be a big `sql-exercise` and `py-exerci
 
 Do these just before the phase that needs them, not now.
 
-- [ ] **`kind: tests` exercise** (Phase 3 wk 6, Clean Code ch. 9): the learner writes the tests, and they are graded against mutants.
+- [ ] **`kind: tests` exercise** (optional: [fa-09](../cs-foundation/lessons/fastapi-microservices/fa-09-other-advanced-features.md) already does this without it. A kind of its own would hide the broken versions from the learner) (Phase 3 wk 6, Clean Code ch. 9): the learner writes the tests, and they are graded against mutants.
 - [x] **Allowed packages in `pybox`**: done 2026-12-27 as the `packages:` key, for the FastAPI lessons. For Phase 6–7, write `packages: numpy` and add `numpy` to `cs-foundation/tracker/requirements.txt`.
 - [x] **Performance test helper** (Phase 1 wk 3, 7): done 2026-12-13 as the `timeout_message:` key. Used in weeks 3 and 4.
 - [ ] **Optional Postgres engine for `sql-exercise`** (Phase 2 wk 4–5): run against the learner's Docker Postgres when it's up, and fall back to SQLite.
