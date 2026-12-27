@@ -17,10 +17,11 @@ This is the plan for improving the learning app (`cs-foundation/tracker/`). Pick
 | **Deep Concepts** sidebar section | Clean Code, FastAPI Microservices and Acquire a Codebase pages. Built for more intensive, self-paced skills |
 | Python exercise engine (`pybox.py`) | Runs code against `test_*` functions in a separate process with a 3 s limit. There are 13 smell checks, which analyse the code without running it. A `timeout_message:` key explains performance-test timeouts. A `packages:` key allows third-party packages, with a 10 s limit |
 | Clean Code chapters | **3 of 17 interactive** (ch. 2, 3, 4), shown at the top of the page. Ch. 1, 5–13 and 17 are outlines (reading only). Ch. 14–16 are summarised in ch. 17 |
-| FastAPI Microservices chapters | **9 of 11 interactive** (ch. 1–9). Ch. 10–11 are outlines (reading only). Next steps are in [section 2b](#2b-fastapi-microservices-next-chapters-to-make-interactive) |
+| FastAPI Microservices chapters | **All 11 interactive**. Ideas for later are in [section 2b](#2b-fastapi-microservices-ideas-for-later) |
 
 ## Done
 
+- [x] **Deep Concepts → FastAPI Microservices, round 4: complete** (2026-12-27). Ch. 10–11 are interactive (11 quizzes, 8 exercises, 2 challenges): importing files you can't trust, reports with gaps, a cache without stampedes, `WITH RECURSIVE` for fraud questions; Prometheus labels, trace ids by hand, liveness and readiness, `X-Forwarded-For`. The last challenge puts the bank API into Docker Compose with NGINX and Jaeger. New in the engine: packages are imported once before the time limit starts, because the first import of pandas takes over 10 seconds.
 - [x] **Deep Concepts → FastAPI Microservices, round 3** (2026-12-27). Ch. 7–9 are interactive (14 quizzes, 12 exercises, 3 challenges): password hashes, JWTs, scopes and object ownership; `gather`, jobs with a worker, idempotent events and SSE; CORS, streamed CSV, OpenAPI and an exercise where **the learner writes the tests** (checked against broken versions, with no new engine feature). The chapter 8 challenge uses Kafka in Docker.
 - [x] **Deep Concepts → FastAPI Microservices, round 2** (2026-12-27). Ch. 4–6 are interactive (10 quizzes, 12 exercises, 3 challenges): settings, calling other services, a gateway and logging; SQLAlchemy 2.1 with transactions, races and N+1; MongoDB with `mongomock` standing in for the server. The challenges use PostgreSQL and MongoDB in Docker.
 - [x] **One start command** (2026-12-27). The packages are listed in `cs-foundation/tracker/requirements.txt`, so a new `packages:` name needs one line there and no new command.
@@ -111,14 +112,12 @@ Each chapter below lists ideas for quizzes and exercises, and any **new check** 
 | 13 Concurrency | Quizzes. Possibly a `ThreadPoolExecutor` exercise | Check that the 3 s limit is enough |
 | 17 Smells | A **mixed review**: random smelly snippets from every chapter | A "random quiz" mode |
 
-## 2b. FastAPI Microservices: next chapters to make interactive
+## 2b. FastAPI Microservices: ideas for later
 
-Same four steps as in section 2, with `packages: fastapi httpx2` in each exercise (new packages also go in `cs-foundation/tracker/requirements.txt`), and the roadmap table in the [fastapi-microservices README](../cs-foundation/lessons/fastapi-microservices/README.md). Check the *Book vs today* claims again before you write: the libraries change quickly.
+All 11 chapters are interactive. To keep them right:
 
-| Chapter | Exercise ideas | Engine need |
-|---|---|---|
-| 10 Numerical and graph problems | Upload and check a CSV; summary statistics with a response model; heavy computation in another process (`def` vs `ProcessPoolExecutor`) | none (standard library `csv`, `statistics`) |
-| 11 Other features | Quizzes, plus challenges with Docker | none |
+- **Check the *Book vs today* tables about once a year.** The libraries change quickly. Read the FastAPI release notes since the last check (2026-12-27: FastAPI 0.168), and open every lesson once: red errors at the top mean that something has changed.
+- **More exercises, if a topic needs practice:** a safe formula reader with `ast` (ch. 10), a GraphQL DataLoader with Strawberry (ch. 10), a circuit breaker (ch. 4).
 
 ## 3. App features to consider
 
@@ -348,7 +347,6 @@ Do these just before the phase that needs them, not now.
 
 Use prompts like:
 - "Make Clean Code chapter 7 interactive, following `docs/learning-app-roadmap.md`."
-- "Make FastAPI chapters 10 and 11 interactive (section 2b of the roadmap)."
 - "Do the quick fixes in section 1 of the roadmap."
 - "Write round 2 of the learning-path lessons (section 5 of the roadmap)."
 

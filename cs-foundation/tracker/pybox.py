@@ -12,6 +12,7 @@ arguments, short names, deep nesting, comments, magic numbers, and so on.
 from __future__ import annotations
 
 import ast
+import contextlib
 import importlib.util
 import io
 import json
@@ -22,10 +23,12 @@ import sys
 import tempfile
 import tokenize
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
 TIMEOUT_S = 3
-PACKAGE_TIMEOUT_S = 10   # exercises with `packages:`: a first import (no .pyc files yet) can take seconds
+PACKAGE_TIMEOUT_S = 10   # exercises with `packages:`, whose imports take longer (see also warm_up)
+WARM_UP_TIMEOUT_S = 90
 MAX_OUTPUT = 10_000
 MARKER = "__PYBOX_RESULT__"
 
@@ -111,6 +114,17 @@ class TestReport:
 def missing_packages(names: list[str]) -> list[str]:
     """The packages the app's Python can't import. The child process uses the same Python."""
     return [name for name in names if importlib.util.find_spec(name) is None]
+
+
+@cache
+def warm_up(names: tuple[str, ...]) -> None:
+    """Import the packages once, outside the time limit of any exercise.
+
+    In a newly installed environment, the first import of a big package such as pandas takes more
+    than 10 seconds. After that it takes less than one."""
+    with contextlib.suppress(subprocess.TimeoutExpired):
+        subprocess.run([sys.executable, "-I", "-c", f"import {', '.join(names)}"],
+                       capture_output=True, timeout=WARM_UP_TIMEOUT_S)
 
 
 def run_tests(code: str, tests: str, timeout: float = TIMEOUT_S, timeout_message: str = "") -> TestReport:

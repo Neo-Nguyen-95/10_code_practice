@@ -316,6 +316,8 @@ def check_py_exercise(ex: PyExercise) -> list[str]:
     if pybox.missing_packages(ex.packages):
         return []
     problems = []
+    if ex.packages:
+        pybox.warm_up(tuple(ex.packages))
     report = pybox.run_tests(ex.solution, ex.tests, ex.timeout)
     if not report.ok:
         problems.append(f"Solution of “{ex.title}” fails its tests: {report.error or report.failed or 'no tests ran'}")

@@ -141,8 +141,8 @@ CHAPTER_TOTALS = {"clean-code": 17, "fastapi-microservices": 11}
 
 def _chapter_progress(all_lessons: list[Lesson], total: int) -> None:
     interactive = len({l.chapter for l in all_lessons if l.chapter is not None and not l.draft})
-    st.progress(interactive / total, text=f"{interactive} / {total} chapters interactive "
-                                          f"(the rest are reading-only outlines for now)")
+    rest = "" if interactive == total else " (the rest are reading-only outlines for now)"
+    st.progress(interactive / total, text=f"{interactive} / {total} chapters interactive{rest}")
 
 
 def learn_page() -> None:
