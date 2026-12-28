@@ -15,7 +15,7 @@ Use the coding-tutor skill throughout the conversation. Give one manageable step
 - Connection from Python on the Mac: `localhost:5433`.
 - PostgreSQL port inside the container: `5432`.
 - Database: `science_question_bank`; user: `postgres`.
-- Python environment: `database/.venv`, managed with uv; Python 3.13.13.
+- Python environment: `.venv`, managed with uv; Python 3.13.13.
 - Installed driver: Psycopg 3.3.6 (`psycopg[binary]`).
 - Use the connection credentials already in the practice scripts.
 
@@ -96,7 +96,7 @@ Do not rerun creation, insertion, or ADD COLUMN scripts just to resume: existing
 From the repository root:
 
 ```bash
-source database/.venv/bin/activate
+source .venv/bin/activate
 docker ps
 ```
 
